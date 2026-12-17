@@ -25,7 +25,7 @@ React Native (Expo) · Node.js + Express · MongoDB · Claude MCP connector
 4. [Do I need to host it?](#do-i-need-to-host-it)
 5. [Run it locally](#run-it-locally)
 6. [Run the app on your phone](#run-the-app-on-your-phone)
-7. [Deploy the backend (free MongoDB + Render)](#deploy-the-backend)
+7. [Deploy the backend for free (MongoDB Atlas + Render)](#deploy-the-backend)
 8. [Build the Android APK](#build-the-android-apk)
 9. [Link real Instagram, YouTube, LinkedIn and X accounts](#link-real-accounts)
 10. [Write and auto-post with Claude (MCP)](#claude-connector)
@@ -96,13 +96,16 @@ Screenshots were taken from the app running in a browser at phone size, with the
 2. **Scheduled posts must go out when your phone is off.** The server's scheduler does this.
 3. **MongoDB** is a database server, and Claude needs a URL to reach.
 
-The cheapest setup:
+Everything can run for free:
 
 | Piece | Where | Cost |
 |---|---|---|
-| Database | MongoDB Atlas, free M0 cluster | Free |
-| API | Render, Railway, Fly.io or any VPS (Docker image included) | Free to about $7/month. Use an always-on plan for reliable scheduling. |
+| Database | MongoDB Atlas, M0 cluster | Free |
+| API | Render free web service | Free |
+| Keep-awake pinger | cron-job.org or UptimeRobot, opening `/health` every 10 minutes | Free |
 | App | APK built with EAS, installed on your phone | Free |
+
+Free plans and their limits change, so check each service's pricing page when you sign up.
 
 ## Run it locally
 
@@ -159,11 +162,21 @@ You can also change the server address inside the app: **Settings → Server add
 
 ### 2. Render (or any Docker host)
 
-1. In Render: **New → Blueprint**, then pick this repository. It reads [`render.yaml`](render.yaml).
+1. Create a free account at render.com. In Render: **New → Blueprint**, then pick this repository. It reads [`render.yaml`](render.yaml), which uses the **free** plan.
 2. Fill in `MONGODB_URI` (from Atlas) and `PUBLIC_API_URL` (your service URL, for example `https://socallpost-api.onrender.com`). Render generates `JWT_SECRET` and `ENCRYPTION_KEY` for you.
 3. Deploy, then open `https://YOUR-API/health`. It should show `{"ok":true,"db":"up"}`.
 
-> **About free plans.** Render's free web services sleep after 15 idle minutes, and a sleeping server cannot publish scheduled posts on time. The blueprint uses the always-on `starter` plan. Railway, Fly.io or a small VPS (`docker compose up`) work too.
+In Atlas **Network Access**, allow `0.0.0.0/0`, because Render's free plan has no fixed IP address.
+
+### 3. Keep the server awake (free)
+
+Render's free web services **go to sleep after 15 minutes without requests**. While asleep, the app is slow to open (about a minute) and **scheduled posts are not published** until something wakes the server. A free pinger keeps it awake:
+
+1. Create a free account at cron-job.org (or UptimeRobot).
+2. Add a job that opens `https://YOUR-API.onrender.com/health` **every 10 minutes**.
+3. Done. The server stays awake, and scheduled posts go out within about 30 seconds of their time.
+
+One always-on service fits in Render's free monthly hours (750 hours; a month has about 730). The free plan can still restart the server occasionally. If that happens in the middle of publishing, the scheduler picks the post up again and finishes it.
 
 Any other host works the same way: build `server/Dockerfile` and set the variables from [`server/.env.example`](server/.env.example).
 

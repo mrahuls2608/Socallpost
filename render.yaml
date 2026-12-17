@@ -6,7 +6,7 @@ services:
     runtime: docker
     rootDir: server
     dockerfilePath: ./Dockerfile
-    plan: starter # always on, so scheduled posts go out on time (the free plan sleeps when idle)
+    plan: free # sleeps after 15 idle minutes: keep it awake with a free pinger on /health (see README)
     healthCheckPath: /health
     envVars:
       - key: MONGODB_URI
