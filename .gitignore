@@ -1,0 +1,15 @@
+node_modules/
+.env
+*.log
+.DS_Store
+coverage/
+# Expo
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+mobile/android/
+mobile/ios/
+*.apk
+*.aab
+*.jks
+*.keystore
