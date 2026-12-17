@@ -24,7 +24,7 @@ export const contentSchema = z.object({
     .refine((u) => u.startsWith('https://'), 'Media URL must start with https://')
     .optional()
     .or(z.literal('').transform(() => undefined)),
-  mediaType: z.enum(['image', 'video']).optional(),
+  mediaType: z.enum(['image', 'video']).nullable().optional(),
 });
 
 export const postBody = z.object({

@@ -1,0 +1,41 @@
+# Render Blueprint: deploys the Socallpost API. Use MongoDB Atlas for the database.
+# Dashboard → New → Blueprint → pick this repo. Fill in MONGODB_URI and PUBLIC_API_URL when asked.
+services:
+  - type: web
+    name: socallpost-api
+    runtime: docker
+    rootDir: server
+    dockerfilePath: ./Dockerfile
+    plan: starter # always on, so scheduled posts go out on time (the free plan sleeps when idle)
+    healthCheckPath: /health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: PUBLIC_API_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SOCIAL_DEMO_MODE
+        value: "true"
+      - key: APP_REDIRECT_PREFIXES
+        value: socallpost://,exp://,exps://
+      - key: INSTAGRAM_CLIENT_ID
+        sync: false
+      - key: INSTAGRAM_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: LINKEDIN_CLIENT_ID
+        sync: false
+      - key: LINKEDIN_CLIENT_SECRET
+        sync: false
+      - key: X_CLIENT_ID
+        sync: false
+      - key: X_CLIENT_SECRET
+        sync: false

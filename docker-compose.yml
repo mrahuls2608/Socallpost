@@ -1,0 +1,28 @@
+# Local stack: MongoDB + Socallpost API.
+#   JWT_SECRET=... ENCRYPTION_KEY=... docker compose up --build
+# The API runs in production mode here; set SOCIAL_DEMO_MODE=true to try it without platform keys.
+services:
+  mongo:
+    image: mongo:7
+    ports: ["27017:27017"]
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      retries: 5
+  api:
+    build: ./server
+    env_file: [{ path: ./server/.env, required: false }]
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/socallpost}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:4000}
+      SOCIAL_DEMO_MODE: ${SOCIAL_DEMO_MODE:-true}
+      APP_REDIRECT_PREFIXES: ${APP_REDIRECT_PREFIXES:-socallpost://,exp://,exps://}
+    ports: ["4000:4000"]
+    depends_on:
+      mongo: { condition: service_healthy }
+volumes:
+  mongo-data:

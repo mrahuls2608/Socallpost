@@ -136,3 +136,14 @@ describe('posts', () => {
     expect(d.recent).toHaveLength(1);
   });
 });
+
+describe('post content from the app', () => {
+  it('accepts mediaType null when there is no media', async () => {
+    const u = await signup();
+    const page = (await u.api.post('/api/pages', { name: 'P' })).body.page;
+    await linkDemo(u, page.id, 'x');
+    const res = await u.api.post('/api/posts', { pageId: page.id, platforms: ['x'], content: { text: 'hi', mediaType: null }, mode: 'now' });
+    expect(res.status).toBe(201);
+    expect(res.body.post.status).toBe('published');
+  });
+});
