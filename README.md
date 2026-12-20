@@ -10,6 +10,11 @@ React Native (Expo) · Node.js + Express · MongoDB · Claude MCP connector
 </div>
 
 <p align="center">
+  <a href="docs/demo/socallpost-demo.mp4"><img src="docs/demo/poster.jpg" width="720" alt="Watch the Socallpost demo video" /></a><br />
+  <b><a href="docs/demo/socallpost-demo.mp4">▶ Watch the 4½-minute demo</a></b> · <a href="docs/WORKFLOW.md">Complete workflow, step by step</a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/02-home.png" width="230" alt="Home" />
   <img src="docs/screenshots/05-page-detail.png" width="230" alt="Page with linked accounts" />
   <img src="docs/screenshots/07-compose.png" width="230" alt="Create post" />
@@ -20,7 +25,7 @@ React Native (Expo) · Node.js + Express · MongoDB · Claude MCP connector
 ## Contents
 
 1. [What it does](#what-it-does)
-2. [Screenshots](#screenshots)
+2. [Screenshots](#screenshots) and the [complete workflow with demo video](docs/WORKFLOW.md)
 3. [How it fits together](#how-it-fits-together)
 4. [Do I need to host it?](#do-i-need-to-host-it)
 5. [Run it locally](#run-it-locally)
@@ -69,6 +74,8 @@ React Native (Expo) · Node.js + Express · MongoDB · Claude MCP connector
 | <img src="docs/screenshots/11-claude.png" width="240" /> | <img src="docs/screenshots/12-settings.png" width="240" /> |
 
 Screenshots were taken from the app running in a browser at phone size, with the sample data from `npm run seed:demo`.
+
+For the whole flow from sign-up to Claude auto-posting, see the **[demo video](docs/demo/socallpost-demo.mp4)** and the **[step-by-step workflow](docs/WORKFLOW.md)**.
 
 ## How it fits together
 
