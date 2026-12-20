@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: Brands; src: url(fa-brands.ttf); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0B0A14; }
+body { font-family: Inter, -apple-system, sans-serif; color: #fff; }
+.abs { position: absolute; }
+#bg { position: absolute; inset: 0; overflow: hidden; }
+.blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; }
+#grain { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, #0006 100%); }
+.tile { position: absolute; width: 230px; height: 230px; border-radius: 56px; display: grid; place-items: center;
+        box-shadow: 0 30px 60px #0008, inset 0 2px 0 #fff3; }
+.tile i { font-family: Brands; font-style: normal; font-size: 112px; color: #fff; line-height: 1; }
+.badge { position: absolute; top: -14px; right: -14px; min-width: 62px; height: 62px; padding: 0 14px; border-radius: 31px; background: #FF3B30;
+         font-weight: 800; font-size: 30px; display: grid; place-items: center; box-shadow: 0 6px 18px #0007; border: 4px solid #0B0A14; }
+.dup { position: absolute; width: 300px; padding: 18px 20px; border-radius: 20px; background: #fff; color: #1a1a2a; font-size: 21px; font-weight: 600; line-height: 1.35;
+       box-shadow: 0 20px 40px #0008; }
+.dup small { display: block; color: #8a8aa0; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+#logo { position: absolute; left: 50%; top: 50%; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 70px;
+        background: linear-gradient(140deg, #A08FFF, #6B57F0 55%, #4B37C9); display: grid; place-items: center;
+        box-shadow: 0 40px 120px #7C6CF299, inset 0 3px 0 #fff5; }
+#logo b { font-size: 170px; font-weight: 900; letter-spacing: -6px; margin-top: -8px; }
+#ring { position: absolute; left: 50%; top: 50%; border-radius: 50%; border: 6px solid #A99BFF; }
+#word { position: absolute; left: 0; right: 0; text-align: center; font-weight: 900; font-size: 150px; letter-spacing: -6px; }
+.head { position: absolute; left: 150px; width: 1000px; font-weight: 900; font-size: 92px; line-height: 1.02; letter-spacing: -3.5px; }
+.head span { display: inline-block; }
+.sub { position: absolute; left: 154px; width: 760px; font-weight: 600; font-size: 34px; line-height: 1.35; color: #C9C3F0; }
+.big { position: absolute; left: 0; right: 0; text-align: center; font-weight: 900; letter-spacing: -4px; }
+#phone { position: absolute; width: 450px; height: 940px; border-radius: 66px; background: #05050A; padding: 14px;
+         box-shadow: 0 0 0 3px #2E2A4A, 0 60px 140px #000c, 0 0 120px #7C6CF233; }
+#phone .scr { position: relative; width: 422px; height: 912px; border-radius: 52px; overflow: hidden; background: #0E0D18; }
+#phone img { position: absolute; left: 0; top: 0; width: 422px; height: 913px; }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+#pop { position: absolute; width: 400px; height: 866px; border-radius: 48px; overflow: hidden; box-shadow: 0 50px 120px #000d, 0 0 0 3px #2E2A4A; background: #0f0f1a; }
+#pop img { width: 400px; height: 866px; }
+.chip { position: absolute; height: 74px; padding: 0 26px 0 18px; border-radius: 37px; display: flex; align-items: center; gap: 14px;
+        background: #1B1830; border: 2px solid #3A3460; font-weight: 700; font-size: 28px; }
+.chip i { font-family: Brands; font-style: normal; width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font-size: 24px; }
+.chip .ok { width: 38px; height: 38px; border-radius: 50%; background: #34C77B; display: grid; place-items: center; font-size: 22px; font-weight: 900; }
+#chat { position: absolute; width: 760px; left: 150px; top: 380px; }
+.bubble { position: absolute; border-radius: 30px; padding: 26px 32px; font-size: 33px; font-weight: 600; line-height: 1.35; }
+#cal { position: absolute; display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; width: 880px; }
+.day { height: 236px; border-radius: 22px; background: #16142A; border: 2px solid #2E2A4A; padding: 14px 12px; position: relative; }
+.day h4 { font-size: 22px; color: #9C96C8; font-weight: 700; }
+.card { position: absolute; left: 10px; right: 10px; top: 50px; height: 166px; border-radius: 16px; background: linear-gradient(160deg, #8E7CFF, #5D49DF);
+        padding: 12px 10px; font-size: 16px; overflow-wrap: anywhere; font-weight: 700; line-height: 1.25; box-shadow: 0 10px 24px #0008; }
+.card em { display: block; font-style: normal; font-size: 14px; opacity: .8; margin-top: 8px; }
+#count { position: absolute; font-weight: 900; font-variant-numeric: tabular-nums; }
+#live { position: absolute; padding: 18px 34px; border-radius: 999px; background: #34C77B; font-weight: 900; font-size: 44px; letter-spacing: 2px; box-shadow: 0 20px 60px #34C77B66; }
+.tag { position: absolute; font-weight: 700; font-size: 30px; color: #C9C3F0; letter-spacing: .5px; }
+</style>
+</head>
+<body>
+<div id="bg">
+  <div class="blob" id="b1" style="width:900px;height:900px;background:#5B3FD9"></div>
+  <div class="blob" id="b2" style="width:800px;height:800px;background:#1E4FA8"></div>
+  <div class="blob" id="b3" style="width:700px;height:700px;background:#B0368F"></div>
+  <div id="grain"></div>
+</div>
+<div id="stage"></div>
+<script>
+const W = 1920, H = 1080;
+const $ = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; };
+const stage = document.getElementById('stage');
+const add = (h) => stage.appendChild($(h));
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const p = (t, a, b) => clamp((t - a) / (b - a));
+const eo = (x) => 1 - Math.pow(1 - x, 3);
+const eio = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const spring = (x) => x >= 1 ? 1 : 1 - Math.exp(-6 * x) * Math.cos(11 * x);
+const lerp = (a, b, x) => a + (b - a) * x;
+const st = (el, o) => { for (const k in o) el.style[k] = o[k]; };
+const show = (el, v) => { el.style.display = v ? '' : 'none'; };
+
+// ---------- platforms
+const PL = [
+  { k: 'instagram', name: 'Instagram', glyph: '\uf16d', bg: 'linear-gradient(45deg,#F9CE34,#EE2A7B 45%,#6228D7)' },
+  { k: 'youtube', name: 'YouTube', glyph: '\uf167', bg: 'linear-gradient(160deg,#FF4B4B,#D40000)' },
+  { k: 'linkedin', name: 'LinkedIn', glyph: '\uf0e1', bg: 'linear-gradient(160deg,#2C8FE0,#0A5FB0)' },
+  { k: 'x', name: 'X', glyph: '\ue61b', bg: 'linear-gradient(160deg,#2A2A2A,#000)' },
+];
+const tiles = PL.map((pl) => add(`<div class="tile" style="background:${pl.bg}"><i>${pl.glyph}</i><div class="badge">1</div></div>`));
+const dups = PL.map((pl) => add(`<div class="dup"><small>${pl.name} · new post</small>Fresh butter croissants 🥐 out of the oven!</div>`));
+const ring = add('<div id="ring"></div>');
+const logo = add('<div id="logo"><b>S</b></div>');
+const word = add('<div id="word">Socallpost</div>');
+
+// ---------- headlines: each is a list of words revealed at times
+function makeHead(words, top, size, cls = 'head') {
+  const el = add(`<div class="${cls}" style="top:${top}px;font-size:${size}px">${words.map((w) => `${w.br ? '<br>' : ''}<span>${w.w}&nbsp;</span>`).join('')}</div>`);
+  el._words = words; return el;
+}
+const heads = {
+  c1: makeHead([{ w: 'Four', t: .5 }, { w: 'apps.', t: .7 }], 0, 150, 'big'),
+  c2: makeHead([{ w: 'Four', t: 1.3 }, { w: 'logins.', t: 1.5 }], 0, 150, 'big'),
+  c3: makeHead([{ w: 'Same', t: 2.2 }, { w: 'post.', t: 2.45 }, { w: '4×', t: 2.9, c: '#FF6B8A' }], 0, 150, 'big'),
+  c4: makeHead([{ w: 'Every.', t: 4.1 }, { w: 'Single.', t: 4.35 }, { w: 'Day.', t: 4.6, c: '#FF6B8A' }], 0, 150, 'big'),
+  w1: makeHead([{ w: 'What', t: 5.6 }, { w: 'if', t: 5.75 }, { w: 'it', t: 5.85 }, { w: 'all', t: 5.95 }, { w: 'lived', t: 6.15 }, { w: 'in', t: 6.4 }, { w: 'one', t: 6.55, c: '#A99BFF' }, { w: 'place?', t: 6.8, c: '#A99BFF' }], 0, 96, 'big'),
+  link: makeHead([{ w: 'One', t: 10.2 }, { w: 'page.', t: 10.4 }, { w: 'Every', t: 11.8, c: '#A99BFF', br: 1 }, { w: 'platform.', t: 12.0, c: '#A99BFF' }], 190, 96),
+  post: makeHead([{ w: 'Write', t: 16.6 }, { w: 'once.', t: 16.85 }, { w: 'Post', t: 20.3, c: '#A99BFF', br: 1 }, { w: 'everywhere.', t: 20.55, c: '#A99BFF' }], 190, 96),
+  sched: makeHead([{ w: 'Busy', t: 22.8 }, { w: 'tomorrow?', t: 23.0, c: '#C9C3F0' }, { w: 'Pick', t: 23.8, br: 1 }, { w: 'a', t: 23.95 }, { w: 'time.', t: 24.1 }, { w: "We'll", t: 24.6, c: '#A99BFF', br: 1 }, { w: 'post', t: 24.8, c: '#A99BFF' }, { w: 'it.', t: 25.0, c: '#A99BFF' }], 190, 96),
+  claude: makeHead([{ w: 'Just', t: 28.8 }, { w: 'ask', t: 29.0 }, { w: 'Claude.', t: 29.25, c: '#F2A27A' }], 150, 96),
+  week: makeHead([{ w: 'Your', t: 31.4 }, { w: 'whole', t: 31.55 }, { w: 'week,', t: 31.7 }, { w: 'scheduled.', t: 32.05, c: '#F2A27A', br: 1 }], 190, 96),
+  live: makeHead([{ w: 'Right', t: 34.1 }, { w: 'on', t: 34.3 }, { w: 'time.', t: 34.45 }, { w: 'Automatically.', t: 35.6, c: '#5EE0A0', br: 1 }], 190, 96),
+};
+const subs = {
+  link: add('<div class="sub" style="top:418px">Create a page for your brand and link your accounts in a few taps.</div>'),
+  post: add('<div class="sub" style="top:418px">Socallpost checks every platform\'s rules before it posts.</div>'),
+  sched: add('<div class="sub" style="top:520px">Even when your phone is off, the server posts on schedule.</div>'),
+  live: add('<div class="sub" style="top:418px">Your posts go out on their own. Nobody has to press a button.</div>'),
+};
+const chips = PL.map((pl) => add(`<div class="chip"><i style="background:${pl.bg}">${pl.glyph}</i><span>${pl.name}</span><div class="ok">✓</div></div>`));
+
+// ---------- phone
+const phone = add('<div id="phone"><div class="scr"><img id="scrA"><img id="scrB"><div id="flash"></div></div></div>');
+const pop = add('<div id="pop"><img id="popImg"></div>');
+const scrA = document.getElementById('scrA'), scrB = document.getElementById('scrB'), flash = document.getElementById('flash'), popImg = document.getElementById('popImg');
+
+// ---------- Claude scene
+const chat = add(`<div id="chat">
+  <div class="bubble" id="ask" style="right:0;top:0;width:700px;background:#2B2650;border-bottom-right-radius:8px"></div>
+  <div class="bubble" id="ans" style="left:0;top:250px;width:560px;background:#F4EFE9;color:#2a2030;border-bottom-left-radius:8px"></div>
+</div>`);
+const ask = document.getElementById('ask'), ans = document.getElementById('ans');
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const IDEAS = ['Plum cake pre-orders 🎄', 'Behind the oven 🎥', 'Meet our bakers 👩‍🍳', 'Croissant tips 🥐', 'Weekend hours ⏰', 'Gingerbread drop 🍪', 'Thank you ❤️'];
+const cal = add(`<div id="cal">${DAYS.map((d, i) => `<div class="day"><h4>${d}</h4><div class="card">${IDEAS[i]}<em>9:00 AM</em></div></div>`).join('')}</div>`);
+const cards = [...cal.querySelectorAll('.card')];
+
+const count = add('<div id="count"></div>');
+const live = add('<div id="live">● LIVE</div>');
+const tagline = add('<div class="big" style="font-size:64px;letter-spacing:-1.5px;font-weight:800"></div>');
+const footer = add('<div class="tag" style="left:0;right:0;text-align:center"></div>');
+
+// ---------- clips: [name, start, end, offsetInClip]
+const CLIPS = { page: 60, link: 97, linked: 54, warn: 60, fill: 60, posted: 86, sched: 100, upcoming: 65, claudeposts: 75, wait: 60, published: 75, detail: 72 };
+const EDL = [
+  ['page', 9.8, 11.8], ['link', 11.8, 15.05], ['linked', 15.05, 16.2, .4],
+  ['warn', 16.2, 18.4], ['fill', 18.4, 20.2], ['posted', 20.2, 22.4, .5],
+  ['sched', 22.4, 25.7], ['upcoming', 25.7, 27.4, .3],
+  ['claudeposts', 31.4, 33.6, .2],
+  ['wait', 33.6, 35.4], ['published', 35.4, 36.9, .9], ['detail', 36.9, 38.3, .5],
+];
+function clipAt(t) {
+  for (const [name, a, b, off = 0] of EDL) if (t >= a && t < b) {
+    const n = CLIPS[name]; const f = Math.min(n, 1 + Math.floor((t - a + off) * 30));
+    return { name, a, src: `clips/${name}/${String(f).padStart(4, '0')}.jpg`, pop: name === 'link' ? `clips/link_pop/${String(f).padStart(4, '0')}.jpg` : null };
+  }
+  return null;
+}
+
+function headAt(el, t, out, x = null) {
+  const words = el._words; const first = words[0].t;
+  const vis = t >= first - .05 && t < out + .35;
+  show(el, vis); if (!vis) return;
+  const o = 1 - eio(p(t, out, out + .3));
+  el.querySelectorAll('span').forEach((s, i) => {
+    const k = eo(p(t, words[i].t - .05, words[i].t + .3));
+    st(s, { opacity: k * o, transform: `translateY(${(1 - k) * 46 - (1 - o) * 30}px)`, color: words[i].c || '#fff', filter: `blur(${(1 - k) * 8}px)` });
+  });
+}
+function subAt(el, t, a, b) {
+  const k = eo(p(t, a, a + .5)) * (1 - p(t, b, b + .3));
+  show(el, k > 0); st(el, { opacity: k, transform: `translateY(${(1 - k) * 20}px)` });
+}
+
+window.render = async function (t) {
+  // background drift + scene tint
+  const b1 = document.getElementById('b1'), b2 = document.getElementById('b2'), b3 = document.getElementById('b3');
+  const chaos = 1 - p(t, 5.2, 7.6);
+  st(b1, { left: `${-200 + 120 * Math.sin(t * .25)}px`, top: `${-250 + 80 * Math.cos(t * .2)}px`, background: chaos > .5 ? '#6B2340' : '#5B3FD9', opacity: .5 });
+  st(b2, { left: `${1150 + 140 * Math.cos(t * .21)}px`, top: `${380 + 90 * Math.sin(t * .27)}px`, opacity: .45 });
+  st(b3, { left: `${500 + 200 * Math.sin(t * .17)}px`, top: `${600 + 60 * Math.cos(t * .3)}px`, opacity: .25 + .25 * chaos });
+
+  // ===== S1/S2 chaos tiles -> merge into logo
+  const home = [[260, 170], [1430, 150], [300, 700], [1400, 690]];
+  const merge = eio(p(t, 5.9, 7.55));
+  tiles.forEach((el, i) => {
+    const appear = back(p(t, .15 + i * .12, .55 + i * .12));
+    const shake = (1 - merge) * clamp(t / 4.5) * 9;
+    const sx = shake * Math.sin(t * 37 + i * 2), sy = shake * Math.cos(t * 41 + i);
+    const [hx, hy] = home[i];
+    const x = lerp(hx, W / 2 - 115, merge) + sx, y = lerp(hy, H / 2 - 115, merge) + sy;
+    const rot = lerp((i % 2 ? 8 : -8) + 4 * Math.sin(t * 3 + i), (i - 1.5) * 90, merge);
+    const sc = appear * lerp(1, .45, merge);
+    st(el, { left: `${x}px`, top: `${y}px`, transform: `rotate(${rot}deg) scale(${sc})`, opacity: t < 7.6 ? 1 : 0 });
+    const badge = el.querySelector('.badge');
+    badge.textContent = Math.max(1, Math.floor(clamp(t - .6 - i * .3, 0, 5) * (6 + i * 3)) + 1);
+    st(badge, { opacity: 1 - merge, transform: `scale(${1 + .25 * Math.max(0, Math.sin(t * 9 + i)) * (1 - merge)})` });
+  });
+  dups.forEach((el, i) => {
+    const k = back(p(t, 2.3 + i * .16, 2.7 + i * .16)) * (1 - eio(p(t, 5.3, 5.9)));
+    const [hx, hy] = home[i];
+    st(el, { left: `${hx + (i % 2 ? -250 : 190)}px`, top: `${hy + 170}px`, opacity: clamp(k * 3), transform: `scale(${k}) rotate(${i % 2 ? 4 : -4}deg)` });
+  });
+  const hc = t < 5.5;
+  headAt(heads.c1, t, 1.2); headAt(heads.c2, t, 2.05); headAt(heads.c3, t, 3.9); headAt(heads.c4, t, 5.35);
+  for (const k of ['c1', 'c2', 'c3', 'c4']) heads[k].style.top = '430px';
+  headAt(heads.w1, t, 7.3); heads.w1.style.top = '120px';
+
+  // logo burst
+  const lk = spring(p(t, 7.45, 8.4));
+  const logoOut = eio(p(t, 9.3, 9.9));
+  show(logo, t >= 7.45 && t < 10);
+  const lx = lerp(0, -560, logoOut), ly = lerp(-60, -330, logoOut), ls = lerp(lk, .35, logoOut);
+  st(logo, { transform: `translate(${lx}px, ${ly}px) scale(${ls}) rotate(${(1 - lk) * -40}deg)`, opacity: 1 - p(t, 9.7, 9.95) });
+  const rk = p(t, 7.45, 8.3);
+  show(ring, rk > 0 && rk < 1);
+  const rs = 200 + 900 * eo(rk);
+  st(ring, { width: `${rs}px`, height: `${rs}px`, marginLeft: `${-rs / 2}px`, marginTop: `${-rs / 2 - 60}px`, opacity: 1 - rk, borderWidth: `${8 * (1 - rk) + 1}px` });
+  const wk = eo(p(t, 7.85, 8.35)) * (1 - p(t, 9.3, 9.7));
+  show(word, wk > 0);
+  st(word, { top: `${H / 2 + 110}px`, opacity: wk, transform: `translateY(${(1 - wk) * 40}px)`, letterSpacing: `${lerp(10, -6, wk)}px` });
+
+  // ===== phone (S4..S8)
+  const pin = spring(p(t, 9.55, 10.5)), pout = eio(p(t, 38.1, 38.7));
+  const phoneOn = t >= 9.55 && t < 38.8;
+  show(phone, phoneOn);
+  const claudeShift = eio(p(t, 27.2, 27.8)) * (1 - eio(p(t, 31.0, 31.6)));
+  const px = 1240 + (1 - pin) * 700 + claudeShift * 900 + pout * 800;
+  const float = 8 * Math.sin(t * 1.3);
+  st(phone, { left: `${px}px`, top: `${70 + float}px`, transform: `perspective(1800px) rotateY(${-14 + 6 * Math.sin(t * .5) + (1 - pin) * -30}deg) rotateX(${3}deg) scale(${.98})` });
+  const c = clipAt(t);
+  if (c) {
+    if (scrA.getAttribute('src') !== c.src) { scrA.src = c.src; await scrA.decode().catch(() => {}); }
+    // quick flash on every cut
+    st(flash, { opacity: .35 * (1 - p(t, c.a, c.a + .12)) * (c.a > 9.9 ? 1 : 0) });
+  }
+  st(scrB, { display: 'none' });
+  // popup sheet during linking
+  const popK = eo(p(t, 11.8, 12.2)) * (1 - eio(p(t, 14.7, 15.05)));
+  show(pop, popK > 0);
+  if (popK > 0 && c && c.pop) { if (popImg.getAttribute('src') !== c.pop) { popImg.src = c.pop; await popImg.decode().catch(() => {}); } }
+  st(pop, { left: `${px - 330}px`, top: `${110 + float}px`, opacity: popK, transform: `translateY(${(1 - popK) * 120}px) rotate(${-4 + (1 - popK) * -6}deg) scale(.94)` });
+
+  // headlines per scene
+  headAt(heads.link, t, 15.9); subAt(subs.link, t, 10.6, 15.9);
+  headAt(heads.post, t, 22.1); subAt(subs.post, t, 17.6, 22.1);
+  headAt(heads.sched, t, 27.0); subAt(subs.sched, t, 25.6, 27.0);
+  headAt(heads.live, t, 37.9); subAt(subs.live, t, 36.0, 37.9);
+  heads.claude.style.top = '150px'; heads.claude.style.width = '1700px'; headAt(heads.claude, t, 31.2);
+  headAt(heads.week, t, 33.45); show(heads.week, t >= 31.3 && t < 33.8);
+
+  // platform chips: link scene lights them one by one; post scene shows ticks
+  const chipOn = (t >= 12.6 && t < 16.05) || (t >= 20.3 && t < 22.25);
+  chips.forEach((el, i) => {
+    let k, okK;
+    if (t < 17) { k = back(p(t, 12.6 + i * .55, 12.95 + i * .55)) * (1 - eio(p(t, 15.7, 16.05))); okK = back(p(t, 12.9 + i * .55, 13.2 + i * .55)); }
+    else { k = back(p(t, 20.3 + i * .12, 20.6 + i * .12)) * (1 - eio(p(t, 21.95, 22.25))); okK = back(p(t, 20.55 + i * .14, 20.85 + i * .14)); }
+    show(el, chipOn && k > 0.001);
+    const col = i % 2, row = Math.floor(i / 2);
+    st(el, { left: `${154 + col * 330}px`, top: `${540 + row * 96}px`, opacity: clamp(k * 2), transform: `scale(${k})` });
+    st(el.querySelector('.ok'), { transform: `scale(${okK})`, opacity: okK > .05 ? 1 : 0 });
+  });
+
+  // ===== Claude scene
+  const chatOn = t >= 27.5 && t < 31.5;
+  show(chat, chatOn); show(cal, t >= 29.8 && t < 31.6);
+  const askText = 'Write a week of Christmas posts for Bloom Bakery and schedule them at 9 AM.';
+  const ak = eo(p(t, 27.6, 28.0));
+  const typed = askText.slice(0, Math.floor(askText.length * p(t, 27.9, 29.3)));
+  ask.innerHTML = typed + (t < 29.35 && Math.floor(t * 3) % 2 ? '|' : '');
+  st(ask, { opacity: ak, transform: `translateY(${(1 - ak) * 40}px)` });
+  const nk = back(p(t, 29.5, 29.85));
+  ans.innerHTML = 'Done. 7 posts written and scheduled ✓';
+  st(ans, { opacity: clamp(nk * 2), transform: `scale(${nk})`, transformOrigin: 'left bottom', top: '210px' });
+  st(chat, { top: '330px', opacity: 1 - p(t, 31.1, 31.45) });
+  st(cal, { left: '980px', top: '360px', opacity: 1 - p(t, 31.2, 31.55) });
+  cards.forEach((el, i) => {
+    const k = back(p(t, 30.0 + i * .14, 30.35 + i * .14));
+    st(el, { opacity: clamp(k * 2), transform: `translateY(${(1 - k) * -180}px) rotate(${(1 - k) * (i % 2 ? 12 : -12)}deg) scale(${.6 + .4 * k})` });
+  });
+  // after the chat: same posts in the real app
+  if (t >= 31.4 && t < 33.6) { /* phone shows Upcoming list from the real app */ }
+
+  // ===== countdown + LIVE
+  const cdOn = t >= 33.6 && t < 35.45;
+  show(count, cdOn);
+  if (cdOn) {
+    const secs = Math.max(0, Math.ceil((35.4 - t) / 1.85 * 3));
+    count.textContent = `00:0${secs}`;
+    st(count, { left: '154px', top: '560px', fontSize: '120px', color: '#fff', opacity: eo(p(t, 33.6, 33.9)), transform: `scale(${1 + .06 * (1 - ((35.4 - t) * 3 / 1.85) % 1)})`, transformOrigin: 'left center' });
+  }
+  const lv = back(p(t, 35.4, 35.75)) * (1 - p(t, 37.8, 38.1));
+  show(live, lv > 0.001);
+  st(live, { left: '160px', top: '590px', transform: `scale(${lv})`, transformOrigin: 'left center', boxShadow: `0 0 ${40 + 30 * Math.sin(t * 8)}px #34C77B99` });
+
+  // ===== end card
+  const ek = spring(p(t, 38.35, 39.2));
+  if (t >= 38.3) {
+    show(logo, true);
+    st(logo, { transform: `translate(0px, ${-150}px) scale(${ek * .82})`, opacity: 1 });
+    const w2 = eo(p(t, 38.5, 39.0));
+    show(word, true);
+    st(word, { top: '560px', opacity: w2, transform: `translateY(${(1 - w2) * 30}px)`, letterSpacing: `${lerp(14, -6, w2)}px`, fontSize: '140px' });
+    const tl1 = eo(p(t, 39.25, 39.6)), tl2 = eo(p(t, 40.45, 40.8));
+    tagline.innerHTML = `<span style="opacity:${tl1};display:inline-block;transform:translateY(${(1 - tl1) * 20}px)">All your socials.</span> <span style="opacity:${tl2};display:inline-block;transform:translateY(${(1 - tl2) * 20}px);color:#A99BFF">One app.</span>`;
+    show(tagline, true); st(tagline, { top: '750px' });
+    const fk = eo(p(t, 41.4, 41.9));
+    footer.innerHTML = '<i style="font-family:Brands;font-style:normal">\uf16d</i>&nbsp; Instagram &nbsp;·&nbsp; <i style="font-family:Brands;font-style:normal">\uf167</i>&nbsp; YouTube &nbsp;·&nbsp; <i style="font-family:Brands;font-style:normal">\uf0e1</i>&nbsp; LinkedIn &nbsp;·&nbsp; <i style="font-family:Brands;font-style:normal">\ue61b</i>&nbsp; X &nbsp;·&nbsp; ✦ Claude';
+    show(footer, true); st(footer, { top: '880px', opacity: fk });
+  } else { show(tagline, false); show(footer, false); }
+  const fade = p(t, 44.0, 44.6);
+  document.body.style.filter = `brightness(${1 - fade})`;
+};
+window.ready = document.fonts.ready;
+</script>
+</body>
+</html>
