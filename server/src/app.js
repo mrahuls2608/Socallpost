@@ -25,6 +25,9 @@ export function createApp() {
   app.use(
     helmet({
       contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], styleSrc: ["'unsafe-inline'"], formAction: ["'self'"], frameAncestors: ["'none'"] } },
+      // The sign-in popup passes through /oauth on its way back to the web app, which then reads the result
+      // through window.opener. A same-origin opener policy would cut that link.
+      crossOriginOpenerPolicy: false,
     }),
   );
   app.use(cors({ origin: config.corsOrigins.length ? config.corsOrigins : false }));

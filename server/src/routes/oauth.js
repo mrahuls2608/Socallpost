@@ -14,6 +14,7 @@ const router = Router();
 
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+// The platform goes back as `network`: the Expo dev server reads a `platform` query parameter as its own.
 function backToApp(res, appRedirect, params) {
   const sep = appRedirect.includes('?') ? '&' : '?';
   const url = `${appRedirect}${sep}${new URLSearchParams(params)}`;
@@ -39,7 +40,7 @@ router.get('/callback/:platform', async (req, res) => {
   const st = await consumeState(req.query.state, platform);
   if (!st) return errorPage(res, 400, 'This sign-in link has expired. Go back to Socallpost and try again.');
 
-  const fail = (message) => backToApp(res, st.appRedirect, { status: 'error', platform, pageId: String(st.page), message });
+  const fail = (message) => backToApp(res, st.appRedirect, { status: 'error', network: platform, pageId: String(st.page), message });
   if (req.query.error) return fail(String(req.query.error_description || req.query.error).slice(0, 200));
   if (!req.query.code) return fail('No authorization code was returned');
 
@@ -68,12 +69,22 @@ router.get('/callback/:platform', async (req, res) => {
     account.refreshTokenEnc = undefined;
     account.setTokens(tokens);
     await account.save();
-    backToApp(res, st.appRedirect, { status: 'success', platform, pageId: String(st.page), accountId: account.id });
+    backToApp(res, st.appRedirect, { status: 'success', network: platform, pageId: String(st.page), accountId: account.id });
   } catch (err) {
     logger.warn({ platform, err: err.message }, 'oauth callback failed');
     fail(`Could not link ${PLATFORM_RULES[platform].label}: ${err.message}`.slice(0, 300));
   }
 });
+
+// A CSP source for the app's redirect URL: the origin for http(s), the scheme for app links such as socallpost://.
+function cspSource(url) {
+  try {
+    const u = new URL(url);
+    return /^https?:$/.test(u.protocol) ? u.origin : u.protocol;
+  } catch {
+    return '';
+  }
+}
 
 // Demo consent screen, used only for platforms without developer keys while demo mode is on.
 router.get('/demo/:platform', async (req, res) => {
@@ -82,6 +93,9 @@ router.get('/demo/:platform', async (req, res) => {
   const st = await OAuthState.findOne({ state: String(req.query.state || ''), platform, demo: true, used: false, expiresAt: { $gt: new Date() } });
   if (!st) return errorPage(res, 400, 'This link has expired. Go back to Socallpost and try again.');
   const label = PLATFORM_RULES[platform].label;
+  // Browsers apply form-action to every redirect after the form is sent, and this form ends with a redirect
+  // back to the app (socallpost://, exp:// or the web build). Allow that one target, or the link never completes.
+  res.set('Content-Security-Policy', `default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self' ${cspSource(st.appRedirect)}`);
   res.type('html').send(`<!doctype html>
 <html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Link ${label} (demo)</title>
 <style>

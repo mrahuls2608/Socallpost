@@ -21,8 +21,8 @@ export async function signup(name = 'Tester') {
 export const APP_REDIRECT = 'socallpost://oauth';
 
 // Runs the full demo OAuth flow for a platform and returns the app redirect URL.
-export async function linkDemo(user, pageId, platform, handle = `brand_${platform}`) {
-  const start = await user.api.post(`/api/pages/${pageId}/connect/${platform}`, { appRedirect: APP_REDIRECT });
+export async function linkDemo(user, pageId, platform, handle = `brand_${platform}`, appRedirect = APP_REDIRECT) {
+  const start = await user.api.post(`/api/pages/${pageId}/connect/${platform}`, { appRedirect });
   if (start.status !== 200) throw new Error(`connect failed ${start.status} ${JSON.stringify(start.body)}`);
   const url = new URL(start.body.authUrl);
   const state = url.searchParams.get('state');
@@ -30,5 +30,5 @@ export async function linkDemo(user, pageId, platform, handle = `brand_${platfor
   if (consent.status !== 200) throw new Error(`consent page ${consent.status}`);
   const approve = await request(app).post(url.pathname).type('form').send({ state, handle, action: 'approve' });
   const cb = await request(app).get(approve.headers.location);
-  return { state, redirect: new URL(cb.headers.location), start, approve, cb };
+  return { state, redirect: new URL(cb.headers.location), start, consent, approve, cb };
 }

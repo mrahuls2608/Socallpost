@@ -17,13 +17,23 @@ describe('linking social accounts (demo mode)', () => {
     expect(res.body.platforms.every((p) => p.mode === 'demo')).toBe(true);
   });
 
+  it('lets the demo sign-in form redirect back to the app', async () => {
+    // Browsers check form-action on every redirect after the form is sent; the last one goes to the app.
+    const { u, page } = await setup();
+    const app1 = await linkDemo(u, page.id, 'x');
+    expect(app1.consent.headers['content-security-policy']).toMatch(/form-action 'self' socallpost:(;|$)/);
+    const web = await linkDemo(u, page.id, 'linkedin', 'web', 'http://localhost:8081/oauth');
+    expect(web.consent.headers['content-security-policy']).toMatch(/form-action 'self' http:\/\/localhost:8081(;|$)/);
+    expect(web.redirect.origin).toBe('http://localhost:8081');
+  });
+
   it('links all four platforms to a page and sends the user back to the app', async () => {
     const { u, page } = await setup();
     for (const platform of ['instagram', 'youtube', 'linkedin', 'x']) {
       const { redirect } = await linkDemo(u, page.id, platform);
       expect(redirect.protocol).toBe('socallpost:');
       expect(redirect.searchParams.get('status')).toBe('success');
-      expect(redirect.searchParams.get('platform')).toBe(platform);
+      expect(redirect.searchParams.get('network')).toBe(platform);
       expect(redirect.searchParams.get('pageId')).toBe(page.id);
     }
     const full = (await u.api.get(`/api/pages/${page.id}`)).body.page;
