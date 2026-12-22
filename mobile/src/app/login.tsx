@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, Text, View, type TextInputInstance, type ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, Text, View, type TextInputInstance } from 'react-native';
 import { Link, router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/lib/auth';
 import { api } from '@/lib/api';
 import { storage } from '@/lib/storage';
 import { colors } from '@/lib/theme';
-import { PLATFORMS } from '@/lib/platforms';
-import Animated, { ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming, type CSSStyle } from 'react-native-reanimated';
-import { haptic, POP_IN } from '@/lib/motion';
+import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import { haptic } from '@/lib/motion';
 import { Appear, Button, ErrorBanner, Field, Screen } from '@/components/ui';
-import { PlatformBubble } from '@/components/PlatformIcon';
+import { CyclingPlatform, LoginHero } from '@/components/LoginHero';
 
 const LAST_EMAIL = 'socallpost.lastEmail';
 
@@ -20,7 +18,6 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const reduced = useReducedMotion();
   const passwordRef = useRef<TextInputInstance>(null);
 
   // Remember the last email used on this phone so signing back in is one field.
@@ -56,27 +53,14 @@ export default function Login() {
   return (
     <Screen edges={['top', 'bottom']}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={{ alignItems: 'center', marginTop: 36, marginBottom: 32 }}>
-          <View style={{ width: 72, height: 72, marginBottom: 18, alignItems: 'center', justifyContent: 'center' }}>
-            {/* A soft glow that breathes behind the logo. */}
-            <Animated.View style={[glow.ring, !reduced && glow.breathe]} />
-            <Animated.View entering={POP_IN} style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="megaphone" size={34} color="#fff" />
-            </Animated.View>
-          </View>
-          <Appear delay={120}>
-            <Text style={{ color: colors.text, fontSize: 32, fontWeight: '800', letterSpacing: -0.8, textAlign: 'center' }}>Socallpost</Text>
+        <View style={{ alignItems: 'center', marginTop: 8, marginBottom: 24 }}>
+          <LoginHero />
+          <Appear delay={150}>
+            <Text style={{ color: colors.text, fontSize: 32, fontWeight: '800', letterSpacing: -0.8, textAlign: 'center', marginTop: 8 }}>Socallpost</Text>
           </Appear>
-          <Appear delay={180}>
-            <Text style={{ color: colors.textMuted, fontSize: 16, marginTop: 6, textAlign: 'center' }}>All your social pages. One place to post.</Text>
+          <Appear delay={220}>
+            <CyclingPlatform />
           </Appear>
-          <View style={{ flexDirection: 'row', gap: 10, marginTop: 20 }}>
-            {PLATFORMS.map((p, i) => (
-              <Appear key={p} index={i} delay={260}>
-                <PlatformBubble platform={p} size={40} />
-              </Appear>
-            ))}
-          </View>
         </View>
 
         <Animated.View style={shakeStyle}>
@@ -134,16 +118,3 @@ export default function Login() {
   );
 }
 
-const glow: { ring: ViewStyle; breathe: CSSStyle<ViewStyle> } = {
-  ring: { position: 'absolute', width: 72, height: 72, borderRadius: 26, backgroundColor: colors.primary, opacity: 0.35, transform: [{ scale: 1.15 }] },
-  breathe: {
-    animationName: {
-      '0%': { opacity: 0.18, transform: [{ scale: 1.05 }] },
-      '50%': { opacity: 0.4, transform: [{ scale: 1.28 }] },
-      '100%': { opacity: 0.18, transform: [{ scale: 1.05 }] },
-    },
-    animationDuration: '2800ms',
-    animationIterationCount: 'infinite',
-    animationTimingFunction: 'ease-in-out',
-  },
-};
