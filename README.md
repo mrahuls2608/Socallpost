@@ -11,7 +11,7 @@ React Native (Expo) · Node.js + Express · MongoDB · Claude MCP connector
 
 <p align="center">
   <a href="docs/demo/socallpost-demo.mp4"><img src="docs/demo/poster.jpg" width="720" alt="Watch the Socallpost demo video" /></a><br />
-  <b><a href="docs/ad/socallpost-ad.mp4">▶ Watch the 45-second ad</a></b> · <a href="docs/demo/socallpost-demo.mp4">Full 4½-minute demo</a> · <a href="docs/WORKFLOW.md">Complete workflow, step by step</a>
+  <b><a href="docs/ad/socallpost-ad.mp4">▶ Watch the 45-second ad</a></b> · <a href="docs/demo/socallpost-demo.mp4">Full 4½-minute demo</a> · <a href="docs/WORKFLOW.md">Complete workflow, step by step</a> · <b><a href="docs/SETUP.md">Setup guide: clone to live posting</a></b>
 </p>
 
 <p align="center">
