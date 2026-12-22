@@ -14,10 +14,10 @@ import { PlatformBubble } from '@/components/PlatformIcon';
 import { STATUS_STYLE } from '@/components/PostCard';
 
 const TARGET = {
-  pending: { label: 'Waiting', color: colors.textMuted, icon: 'time-outline' },
-  publishing: { label: 'Posting…', color: colors.warning, icon: 'sync' },
-  published: { label: 'Posted', color: colors.success, icon: 'checkmark-circle' },
-  failed: { label: 'Failed', color: colors.danger, icon: 'close-circle' },
+  pending: { label: 'Waiting', get color() { return colors.textMuted; }, icon: 'time-outline' },
+  publishing: { label: 'Posting…', get color() { return colors.warning; }, icon: 'sync' },
+  published: { label: 'Posted', get color() { return colors.success; }, icon: 'checkmark-circle' },
+  failed: { label: 'Failed', get color() { return colors.danger; }, icon: 'close-circle' },
 } as const;
 
 export default function PostDetail() {

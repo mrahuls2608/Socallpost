@@ -3,6 +3,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '@/lib/api';
+import { haptic } from '@/lib/motion';
 import { colors, radius } from '@/lib/theme';
 import { PLATFORMS, PLATFORM_INFO, problemsFor, type Platform } from '@/lib/platforms';
 import type { Page, Post } from '@/lib/types';
@@ -65,6 +66,7 @@ export function Composer({ pages, initialPageId, post }: { pages: Page[]; initia
       const res = post
         ? await api.patch<{ post: Post }>(`/api/posts/${post.id}`, body)
         : await api.post<{ post: Post }>('/api/posts', { ...body, pageId });
+      haptic.success();
       if (post) {
         // Editing: go back to the post, which reloads on focus.
         router.back();
@@ -76,6 +78,7 @@ export function Composer({ pages, initialPageId, post }: { pages: Page[]; initia
       }
     } catch (e) {
       setError((e as Error).message);
+      haptic.error();
     } finally {
       setBusy(false);
     }

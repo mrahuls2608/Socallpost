@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '@/lib/theme';
+import { colors, isLight } from '@/lib/theme';
 import { formatWhen } from '@/lib/format';
-import { styles } from './ui';
+import { getStyles } from './ui';
 
 // Native date + time picker. Android shows the date dialog, then the time dialog.
 export function DateTimeField({ value, onChange }: { value: Date; onChange: (d: Date) => void }) {
@@ -21,12 +21,12 @@ export function DateTimeField({ value, onChange }: { value: Date; onChange: (d: 
 
   return (
     <View>
-      <Pressable onPress={() => setMode('date')} style={[styles.input, { flexDirection: 'row', alignItems: 'center', gap: 10 }]}>
+      <Pressable onPress={() => setMode('date')} style={[getStyles().input, { flexDirection: 'row', alignItems: 'center', gap: 10 }]}>
         <Ionicons name="calendar-outline" size={18} color={colors.primary} />
         <Text style={{ color: colors.text, fontSize: 16 }}>{formatWhen(value.toISOString())}</Text>
       </Pressable>
       {mode ? (
-        <DateTimePicker value={value} mode={mode} minimumDate={mode === 'date' ? new Date() : undefined} onChange={handle} themeVariant="dark" />
+        <DateTimePicker value={value} mode={mode} minimumDate={mode === 'date' ? new Date() : undefined} onChange={handle} themeVariant={isLight() ? 'light' : 'dark'} />
       ) : null}
       {Platform.OS === 'ios' && mode ? (
         <Pressable onPress={() => setMode(mode === 'date' ? 'time' : null)} style={{ alignSelf: 'flex-end', padding: 8 }}>

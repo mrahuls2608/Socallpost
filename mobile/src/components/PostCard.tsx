@@ -7,12 +7,12 @@ import { formatWhen, timeAgo } from '@/lib/format';
 import type { Post, PostStatus } from '@/lib/types';
 
 export const STATUS_STYLE: Record<PostStatus, { label: string; color: string }> = {
-  draft: { label: 'Draft', color: colors.textMuted },
-  scheduled: { label: 'Scheduled', color: colors.primary },
-  publishing: { label: 'Publishing', color: colors.warning },
-  published: { label: 'Published', color: colors.success },
-  partial: { label: 'Partly posted', color: colors.warning },
-  failed: { label: 'Failed', color: colors.danger },
+  draft: { label: 'Draft', get color() { return colors.textMuted; } },
+  scheduled: { label: 'Scheduled', get color() { return colors.primary; } },
+  publishing: { label: 'Publishing', get color() { return colors.warning; } },
+  published: { label: 'Published', get color() { return colors.success; } },
+  partial: { label: 'Partly posted', get color() { return colors.warning; } },
+  failed: { label: 'Failed', get color() { return colors.danger; } },
 };
 
 export function PostCard({ post, pageName }: { post: Post; pageName?: string }) {

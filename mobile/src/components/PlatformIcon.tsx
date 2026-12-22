@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { PLATFORM_INFO, type Platform } from '@/lib/platforms';
+import { colors } from '@/lib/theme';
 
 export function PlatformIcon({ platform, size = 18, color }: { platform: Platform; size?: number; color?: string }) {
   const info = PLATFORM_INFO[platform];
@@ -17,10 +18,10 @@ export function PlatformBubble({ platform, size = 40, muted }: { platform: Platf
         borderRadius: size / 3,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: muted ? '#2A2A3C' : info.color + (platform === 'x' ? '22' : '26'),
+        backgroundColor: muted ? colors.surfaceAlt : info.color + (platform === 'x' ? '22' : '26'),
       }}
     >
-      <PlatformIcon platform={platform} size={size * 0.48} color={muted ? '#6B6B80' : undefined} />
+      <PlatformIcon platform={platform} size={size * 0.48} color={muted ? colors.textFaint : undefined} />
     </View>
   );
 }

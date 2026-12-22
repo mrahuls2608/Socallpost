@@ -6,7 +6,7 @@ import { colors } from '@/lib/theme';
 import { compactNumber } from '@/lib/format';
 import { PLATFORMS } from '@/lib/platforms';
 import type { Page } from '@/lib/types';
-import { Button, Card, Empty, ErrorBanner, Loading, PageDot, Screen, Title } from '@/components/ui';
+import { Appear, Button, Card, Empty, ErrorBanner, Loading, PageDot, Screen, Title } from '@/components/ui';
 import { PlatformBubble } from '@/components/PlatformIcon';
 
 export default function Pages() {
@@ -31,11 +31,12 @@ export default function Pages() {
           action={<Button title="Create a page" icon="add" onPress={() => router.push('/page/new')} />}
         />
       ) : (
-        pages.map((p) => {
+        pages.map((p, i) => {
           const followers = p.accounts.reduce((s, a) => s + (a.stats.followers || 0), 0);
           const attention = p.accounts.some((a) => a.status !== 'active');
           return (
-            <Card key={p.id} onPress={() => router.push(`/page/${p.id}`)} style={{ marginBottom: 12 }}>
+            <Appear key={p.id} index={i}>
+            <Card onPress={() => router.push(`/page/${p.id}`)} style={{ marginBottom: 12 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <PageDot color={p.color} name={p.name} size={46} />
                 <View style={{ flex: 1 }}>
@@ -53,6 +54,7 @@ export default function Pages() {
                 ))}
               </View>
             </Card>
+            </Appear>
           );
         })
       )}

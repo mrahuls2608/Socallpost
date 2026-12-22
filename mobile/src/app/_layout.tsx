@@ -1,17 +1,20 @@
 import { StatusBar } from 'expo-status-bar';
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useReducedMotion } from 'react-native-reanimated';
 import { AuthProvider, useAuth } from '@/lib/auth';
-import { colors } from '@/lib/theme';
+import { colors, type Scheme } from '@/lib/theme';
+import { ThemeModeProvider } from '@/lib/themeMode';
 import { Loading } from '@/components/ui';
 
-const theme = {
-  ...DarkTheme,
-  colors: { ...DarkTheme.colors, background: colors.bg, card: colors.bg, border: colors.border, primary: colors.primary, text: colors.text },
-};
+function navTheme(scheme: Scheme) {
+  const base = scheme === 'light' ? DefaultTheme : DarkTheme;
+  return { ...base, colors: { ...base.colors, background: colors.bg, card: colors.bg, border: colors.border, primary: colors.primary, text: colors.text } };
+}
 
 function RootNavigator() {
   const { user, ready } = useAuth();
+  const reduced = useReducedMotion();
   if (!ready) return <Loading />;
   return (
     <Stack
@@ -22,6 +25,8 @@ function RootNavigator() {
         headerTitleStyle: { fontWeight: '700' },
         contentStyle: { backgroundColor: colors.bg },
         headerBackButtonDisplayMode: 'minimal',
+        // The platform's own push and modal transitions; a plain fade when the user asked for less motion.
+        animation: reduced ? 'fade' : 'default',
       }}
     >
       <Stack.Protected guard={!!user}>
@@ -47,12 +52,17 @@ function RootNavigator() {
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <ThemeProvider value={theme}>
-        <AuthProvider>
-          <StatusBar style="light" />
-          <RootNavigator />
-        </AuthProvider>
-      </ThemeProvider>
+      <AuthProvider>
+        <ThemeModeProvider>
+          {(scheme) => (
+            // Keyed by scheme: switching Light/Dark redraws every screen in the new colors.
+            <ThemeProvider key={scheme} value={navTheme(scheme)}>
+              <StatusBar style={scheme === 'light' ? 'dark' : 'light'} />
+              <RootNavigator />
+            </ThemeProvider>
+          )}
+        </ThemeModeProvider>
+      </AuthProvider>
     </SafeAreaProvider>
   );
 }

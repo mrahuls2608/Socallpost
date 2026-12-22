@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useApi } from '@/lib/useApi';
 import type { Page, Post } from '@/lib/types';
-import { Button, Chip, Empty, ErrorBanner, Loading, Screen, Title } from '@/components/ui';
+import { Appear, Button, Chip, Empty, ErrorBanner, Loading, Screen, Title } from '@/components/ui';
 import { PostCard } from '@/components/PostCard';
 
 const FILTERS = [
@@ -31,7 +31,11 @@ export default function Posts() {
       {posts.loading && !posts.data ? (
         <Loading />
       ) : posts.data?.posts.length ? (
-        posts.data.posts.map((p) => <PostCard key={p.id} post={p} pageName={name(p.pageId)} />)
+        posts.data.posts.map((p, i) => (
+          <Appear key={p.id} index={i}>
+            <PostCard post={p} pageName={name(p.pageId)} />
+          </Appear>
+        ))
       ) : (
         <View>
           <Empty icon="calendar-clear-outline" title={filter.empty} action={<Button title="Create a post" icon="add" onPress={() => router.push('/compose')} />} />

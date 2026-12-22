@@ -5,6 +5,7 @@ import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '@/lib/api';
+import { haptic } from '@/lib/motion';
 import { useApi } from '@/lib/useApi';
 import { confirm, notify } from '@/lib/confirm';
 import { colors } from '@/lib/theme';
@@ -91,7 +92,10 @@ export default function PageDetail() {
       if (result.type === 'success') {
         const params = Linking.parse(result.url).queryParams ?? {};
         if (params.status === 'error') setActionError(String(params.message || 'Linking failed'));
-        else notify(`${PLATFORM_INFO[platform].label} linked`, 'You can now post to it from this page.');
+        else {
+          haptic.success();
+          notify(`${PLATFORM_INFO[platform].label} linked`, 'You can now post to it from this page.');
+        }
       }
     } catch (e) {
       setActionError((e as Error).message);

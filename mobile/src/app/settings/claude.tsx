@@ -21,7 +21,7 @@ function CopyBlock({ label, value, secret }: { label?: string; value: string; se
           setCopied(true);
           setTimeout(() => setCopied(false), 1500);
         }}
-        style={{ backgroundColor: '#0A0A12', borderRadius: radius.md, borderWidth: 1, borderColor: secret ? colors.warning + '66' : colors.border, padding: 12, flexDirection: 'row', gap: 10 }}
+        style={{ backgroundColor: colors.codeBg, borderRadius: radius.md, borderWidth: 1, borderColor: secret ? colors.warning + '66' : colors.border, padding: 12, flexDirection: 'row', gap: 10 }}
       >
         <Text selectable style={{ color: colors.text, fontFamily: 'monospace', fontSize: 12.5, flex: 1, lineHeight: 18 }}>
           {value}
@@ -70,7 +70,7 @@ export default function ClaudeConnector() {
 
   return (
     <Screen edges={['bottom']}>
-      <Card style={{ backgroundColor: '#1E1A33', borderColor: colors.primary + '55' }}>
+      <Card style={{ backgroundColor: colors.accentSurface, borderColor: colors.primary + '55' }}>
         <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', marginBottom: 10 }}>
           <View style={{ width: 40, height: 40, borderRadius: radius.md, backgroundColor: '#D97757', alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="sparkles" size={20} color="#fff" />

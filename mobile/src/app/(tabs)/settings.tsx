@@ -8,6 +8,8 @@ import { confirm } from '@/lib/confirm';
 import { colors } from '@/lib/theme';
 import type { PlatformStatus } from '@/lib/types';
 import { Badge, Card, Screen, SectionTitle, Title } from '@/components/ui';
+import { useThemeMode } from '@/lib/themeMode';
+import type { ThemeMode } from '@/lib/theme';
 import { PlatformIcon } from '@/components/PlatformIcon';
 
 function Row({ icon, label, value, onPress, danger }: { icon: keyof typeof Ionicons.glyphMap; label: string; value?: string; onPress?: () => void; danger?: boolean }) {
@@ -21,7 +23,41 @@ function Row({ icon, label, value, onPress, danger }: { icon: keyof typeof Ionic
   );
 }
 
-const MODE = { live: { label: 'Live', color: colors.success }, demo: { label: 'Demo', color: colors.warning }, unavailable: { label: 'Off', color: colors.textFaint } };
+// Read while rendering so the colors follow Light/Dark mode.
+const MODE = {
+  live: { label: 'Live', get color() { return colors.success; } },
+  demo: { label: 'Demo', get color() { return colors.warning; } },
+  unavailable: { label: 'Off', get color() { return colors.textFaint; } },
+};
+
+const MODES: { mode: ThemeMode; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { mode: 'system', label: 'Auto', icon: 'phone-portrait-outline' },
+  { mode: 'light', label: 'Light', icon: 'sunny-outline' },
+  { mode: 'dark', label: 'Dark', icon: 'moon-outline' },
+];
+
+function AppearancePicker() {
+  const { mode, setMode } = useThemeMode();
+  return (
+    <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8, backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border, padding: 5 }}>
+      {MODES.map((m) => {
+        const on = m.mode === mode;
+        return (
+          <Pressable
+            key={m.mode}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: on }}
+            onPress={() => setMode(m.mode)}
+            style={{ flex: 1, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: 10, backgroundColor: on ? colors.primary : 'transparent' }}
+          >
+            <Ionicons name={m.icon} size={16} color={on ? '#fff' : colors.textMuted} />
+            <Text style={{ color: on ? '#fff' : colors.textMuted, fontWeight: '700' }}>{m.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
 
 export default function Settings() {
   const { user, signOut } = useAuth();
@@ -39,6 +75,10 @@ export default function Settings() {
           <Text style={{ color: colors.textMuted }}>{user?.email}</Text>
         </View>
       </Card>
+
+      <SectionTitle>Appearance</SectionTitle>
+      <AppearancePicker />
+      <Text style={{ color: colors.textFaint, fontSize: 12, marginTop: 8 }}>Auto follows your phone’s light or dark setting.</Text>
 
       <SectionTitle>Automation</SectionTitle>
       <Card style={{ paddingVertical: 0 }}>

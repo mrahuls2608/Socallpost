@@ -1,3 +1,5 @@
+import { colors } from './theme';
+
 export type Platform = 'instagram' | 'youtube' | 'linkedin' | 'x';
 export const PLATFORMS: Platform[] = ['instagram', 'youtube', 'linkedin', 'x'];
 
@@ -8,7 +10,8 @@ export const PLATFORM_INFO: Record<
   instagram: { label: 'Instagram', color: '#E1306C', icon: 'instagram', maxText: 2200, needs: 'Needs an image or video', requiresMedia: ['image', 'video'] },
   youtube: { label: 'YouTube', color: '#FF0033', icon: 'youtube', maxText: 5000, needs: 'Needs a video and title', requiresMedia: ['video'], requiresTitle: true },
   linkedin: { label: 'LinkedIn', color: '#0A66C2', icon: 'linkedin', maxText: 3000 },
-  x: { label: 'X', color: '#E7E9EA', icon: 'x-twitter', maxText: 280 },
+  // X's logo is black or white: follow the app's text color so it shows in Light and Dark mode.
+  x: { label: 'X', get color() { return colors.text; }, icon: 'x-twitter', maxText: 280 },
 };
 
 export type PostContent = { text: string; title?: string; mediaUrl?: string; mediaType?: 'image' | 'video' | null };

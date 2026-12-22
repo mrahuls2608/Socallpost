@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { View } from 'react-native';
-import { colors } from '@/lib/theme';
+import { colors, isLight } from '@/lib/theme';
 import { toLocalInput } from '@/lib/format';
 
 // Browser fallback: the native picker is not available on web.
@@ -22,7 +22,7 @@ export function DateTimeField({ value, onChange }: { value: Date; onChange: (d: 
           borderRadius: 12,
           padding: '13px 14px',
           fontSize: 16,
-          colorScheme: 'dark',
+          colorScheme: isLight() ? 'light' : 'dark',
           fontFamily: 'inherit',
         },
       })}
