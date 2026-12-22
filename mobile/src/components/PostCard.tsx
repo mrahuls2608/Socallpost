@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router } from 'expo-router';
 import { Card, Badge } from './ui';
 import { PlatformIcon } from './PlatformIcon';

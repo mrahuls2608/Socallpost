@@ -1,14 +1,16 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import Animated from 'react-native-reanimated';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { colors, radius } from '@/lib/theme';
 import type { Dashboard, Page } from '@/lib/types';
-import { POP_IN } from '@/lib/motion';
+import { pop } from '@/lib/motion';
 import { Appear } from './ui';
 
 /** Three steps to a first post. Shown on Home until all three are done. */
 export function GettingStarted({ dash, pages }: { dash: Dashboard; pages: Page[] }) {
+  const reduced = useReducedMotion();
   const posted = Object.values(dash.posts).some((n) => (n ?? 0) > 0);
   const firstPage = pages[0];
   const steps = [
@@ -28,8 +30,8 @@ export function GettingStarted({ dash, pages }: { dash: Dashboard; pages: Page[]
   return (
     <Appear style={{ backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: 16, marginBottom: 16 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 6 }}>
-        <Animated.View entering={POP_IN} style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: colors.primary + '22', alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name="rocket-outline" size={20} color={colors.primary} />
+        <Animated.View style={[{ width: 40, height: 40, borderRadius: 13, backgroundColor: colors.primary + '22', alignItems: 'center', justifyContent: 'center' }, reduced ? null : pop()]}>
+          <Ionicons name="list-outline" size={20} color={colors.primary} />
         </Animated.View>
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.text, fontSize: 17, fontWeight: '800' }}>{dash.pages ? 'Get set up' : 'Welcome to Socallpost'}</Text>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Image, Linking, Text, View } from 'react-native';
+import { Image, Linking, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '@/lib/api';

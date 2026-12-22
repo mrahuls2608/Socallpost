@@ -1,243 +1,124 @@
 import { useEffect, useState } from 'react';
-import { Text, View, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Image, View, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import Animated, {
-  cancelAnimation,
-  Easing,
-  FadeIn,
-  FadeInDown,
-  ReduceMotion,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-  type CSSStyle,
-  type SharedValue,
-} from 'react-native-reanimated';
-import { colors } from '@/lib/theme';
-import { PLATFORMS, PLATFORM_INFO, type Platform } from '@/lib/platforms';
-import { EASE_OUT, POP_IN } from '@/lib/motion';
-import { PlatformBubble } from './PlatformIcon';
+import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
+import { colors, radius } from '@/lib/theme';
+import { PLATFORMS, PLATFORM_INFO } from '@/lib/platforms';
+import { PlatformIcon } from './PlatformIcon';
+import { Text } from './Text';
 
 /**
- * The login screen's illustration: the Socallpost logo at the centre, the four
- * platforms circling it, colour blobs drifting behind, and little "posted" and
- * "scheduled" cards floating around. All drawn with views, so it follows
- * Light/Dark mode, and all CSS animations, so it runs on the UI thread.
- * With Reduce Motion on, it's the same picture, standing still.
+ * The login screen's picture: a real-looking post, the way it appears in the
+ * app, going out to all four platforms one after another. It shows what
+ * Socallpost does instead of decorating the screen.
  */
 
-const SIZE = 300; // the square the illustration lives in
-const RING = 112; // orbit radius
-const BUBBLE = 46;
-const ORBIT_MS = 24000;
-const center = SIZE / 2;
+type Status = 'queued' | 'posting' | 'posted';
 
-type Style = CSSStyle<ViewStyle>;
+const STEP_MS = 900; // one platform moves on every step
+const STEPS = PLATFORMS.length * 2 + 4; // queued → posting → posted for each, then a pause
 
-const drift = (dx: number, dy: number, ms: number): Style => ({
-  animationName: { from: { transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }] }, to: { transform: [{ translateX: dx }, { translateY: dy }, { scale: 1.15 }] } },
-  animationDuration: `${ms}ms`,
-  animationIterationCount: 'infinite',
-  animationDirection: 'alternate',
-  animationTimingFunction: 'ease-in-out',
-});
-
-const bob = (ms: number, delay: number): Style => ({
-  animationName: { '0%': { transform: [{ translateY: 0 }] }, '50%': { transform: [{ translateY: -7 }] }, '100%': { transform: [{ translateY: 0 }] } },
-  animationDuration: `${ms}ms`,
-  animationDelay: `${delay}ms`,
-  animationIterationCount: 'infinite',
-  animationTimingFunction: 'ease-in-out',
-});
-
-const twinkle = (delay: number): Style => ({
-  animationName: {
-    '0%': { opacity: 0.15, transform: [{ scale: 0.6 }] },
-    '50%': { opacity: 1, transform: [{ scale: 1.15 }] },
-    '100%': { opacity: 0.15, transform: [{ scale: 0.6 }] },
-  },
-  animationDuration: '2400ms',
-  animationDelay: `${delay}ms`,
-  animationIterationCount: 'infinite',
-  animationTimingFunction: 'ease-in-out',
-});
-
-const breathe: Style = {
-  animationName: {
-    '0%': { opacity: 0.2, transform: [{ scale: 1.05 }] },
-    '50%': { opacity: 0.45, transform: [{ scale: 1.35 }] },
-    '100%': { opacity: 0.2, transform: [{ scale: 1.05 }] },
-  },
-  animationDuration: '2800ms',
-  animationIterationCount: 'infinite',
-  animationTimingFunction: 'ease-in-out',
+// A status swap is a short fade. It's a CSS animation on a keyed view, not a
+// layout animation: replacing views that have `entering` set confuses
+// Reanimated on web and knocks the rest of the screen out of place.
+const SWAP: CSSStyle<ViewStyle> = {
+  animationName: { from: { opacity: 0 }, to: { opacity: 1 } },
+  animationDuration: '220ms',
+  animationTimingFunction: 'ease-out',
 };
 
-// A ripple that leaves the logo, like a post being sent out.
-const pulse = (delay: number): Style => ({
-  animationName: { from: { opacity: 0.5, transform: [{ scale: 0.6 }] }, to: { opacity: 0, transform: [{ scale: 2.6 }] } },
-  animationDuration: '3000ms',
-  animationDelay: `${delay}ms`,
-  animationIterationCount: 'infinite',
-  animationTimingFunction: 'ease-out',
-});
-
-const SPARKS = [
-  { x: 36, y: 58, d: 0 },
-  { x: 256, y: 40, d: 600 },
-  { x: 274, y: 208, d: 1200 },
-  { x: 22, y: 232, d: 1800 },
-  { x: 150, y: 14, d: 900 },
-  { x: 160, y: 282, d: 300 },
-];
-
-const enterLate = (ms: number) => FadeInDown.duration(380).delay(ms).easing(EASE_OUT).reduceMotion(ReduceMotion.System);
+function statusAt(step: number, i: number): Status {
+  // Platform i starts posting at step 2i and is posted at step 2i+1.
+  if (step >= 2 * i + 2) return 'posted';
+  if (step >= 2 * i + 1) return 'posting';
+  return 'queued';
+}
 
 export function LoginHero() {
   const reduced = useReducedMotion();
-  const anim = (s: Style) => (reduced ? null : s);
+  const [step, setStep] = useState(reduced ? STEPS : 0);
 
-  // One shared clock for the orbit, 0 → 1 per lap, on the UI thread.
-  const turn = useSharedValue(0);
   useEffect(() => {
     if (reduced) return;
-    turn.set(withRepeat(withTiming(1, { duration: ORBIT_MS, easing: Easing.linear }), -1, false));
-    return () => cancelAnimation(turn);
-  }, [reduced, turn]);
+    const t = setInterval(() => setStep((s) => (s + 1) % (STEPS + 1)), STEP_MS);
+    return () => clearInterval(t);
+  }, [reduced]);
 
-  return (
-    <View style={{ width: SIZE, height: SIZE, alignSelf: 'center' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {/* Colour blobs drifting behind everything. */}
-      <Animated.View style={[blob(colors.primary, 190, 10, 30), anim(drift(30, 22, 7000))]} />
-      <Animated.View style={[blob(PLATFORM_INFO.instagram.color, 150, 150, 0), anim(drift(-26, 30, 8500))]} />
-      <Animated.View style={[blob(PLATFORM_INFO.linkedin.color, 150, 40, 150), anim(drift(24, -20, 9500))]} />
+  const doneCount = PLATFORMS.filter((_, i) => statusAt(step, i) === 'posted').length;
 
-      {/* Twinkling sparks. */}
-      {SPARKS.map((s, i) => (
-        <Animated.View
-          key={i}
-          style={[{ position: 'absolute', left: s.x, top: s.y, width: 6, height: 6, borderRadius: 3, backgroundColor: i % 2 ? colors.primary : colors.warning, opacity: 0.6 }, anim(twinkle(s.d))]}
-        />
-      ))}
-
-      {/* The orbit ring. */}
-      <Animated.View
-        entering={FadeIn.duration(500).reduceMotion(ReduceMotion.System)}
-        style={{ position: 'absolute', left: center - RING, top: center - RING, width: RING * 2, height: RING * 2, borderRadius: RING, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.primary + '55' }}
-      />
-
-      {/* Ripples going out from the logo. */}
-      {[0, 1000, 2000].map((d) => (
-        <Animated.View
-          key={d}
-          style={[{ position: 'absolute', left: center - 40, top: center - 40, width: 80, height: 80, borderRadius: 40, borderWidth: 2, borderColor: colors.primary, opacity: 0 }, anim(pulse(d))]}
-        />
-      ))}
-
-      {/* The logo with its breathing glow. */}
-      <View style={{ position: 'absolute', left: center - 42, top: center - 42, width: 84, height: 84, alignItems: 'center', justifyContent: 'center' }}>
-        <Animated.View style={[{ position: 'absolute', width: 84, height: 84, borderRadius: 30, backgroundColor: colors.primary, opacity: 0.3, transform: [{ scale: 1.2 }] }, anim(breathe)]} />
-        <Animated.View entering={POP_IN} style={{ width: 84, height: 84, borderRadius: 28, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name="megaphone" size={40} color="#fff" />
-        </Animated.View>
-      </View>
-
-      {/* Little cards floating around, showing what the app does. */}
-      <Animated.View entering={enterLate(700)} style={{ position: 'absolute', left: -6, top: 22 }}>
-        <Animated.View style={anim(bob(3200, 0))}>
-          <Chip icon="checkmark-circle" iconColor={colors.success} text="Posted to 4" />
-        </Animated.View>
-      </Animated.View>
-      <Animated.View entering={enterLate(900)} style={{ position: 'absolute', right: -10, bottom: 34 }}>
-        <Animated.View style={anim(bob(3600, 500))}>
-          <Chip icon="time" iconColor={colors.warning} text="Tomorrow 9:00" />
-        </Animated.View>
-      </Animated.View>
-      <Animated.View entering={enterLate(1100)} style={{ position: 'absolute', left: 4, bottom: 6 }}>
-        <Animated.View style={anim(bob(3000, 1000))}>
-          <Chip icon="sparkles" iconColor="#D97757" text="Written by Claude" />
-        </Animated.View>
-      </Animated.View>
-
-      {/* The four platforms circling the logo, drawn last so they pass in front of the cards. */}
-      {PLATFORMS.map((p, i) => (
-        <OrbitBubble key={p} platform={p} index={i} turn={turn} />
-      ))}
-    </View>
-  );
-}
-
-// A platform bubble placed on the orbit by plain x/y translation, so it never tilts.
-function OrbitBubble({ platform, index, turn }: { platform: Platform; index: number; turn: SharedValue<number> }) {
-  const start = (index / PLATFORMS.length) * Math.PI * 2 - Math.PI / 4;
-  const style = useAnimatedStyle(() => {
-    const a = start + turn.get() * Math.PI * 2;
-    return { transform: [{ translateX: RING * Math.cos(a) }, { translateY: RING * Math.sin(a) }] };
-  });
-  return (
-    <Animated.View style={[{ position: 'absolute', left: center - BUBBLE / 2, top: center - BUBBLE / 2 }, style]}>
-      <Animated.View entering={POP_IN.delay(250 + index * 90)}>
-        <View style={{ borderRadius: BUBBLE / 3, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
-          <PlatformBubble platform={platform} size={BUBBLE} />
-        </View>
-      </Animated.View>
-    </Animated.View>
-  );
-}
-
-function Chip({ icon, iconColor, text }: { icon: keyof typeof Ionicons.glyphMap; iconColor: string; text: string }) {
   return (
     <View
       style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        paddingHorizontal: 10,
-        paddingVertical: 7,
-        borderRadius: 12,
+        alignSelf: 'stretch',
         backgroundColor: colors.surface,
+        borderRadius: radius.lg + 2,
         borderWidth: 1,
         borderColor: colors.border,
-        shadowColor: '#000',
-        shadowOpacity: 0.18,
-        shadowRadius: 10,
-        shadowOffset: { width: 0, height: 4 },
-        elevation: 4,
+        padding: 14,
+        shadowColor: '#0B1220',
+        shadowOpacity: 0.12,
+        shadowRadius: 18,
+        shadowOffset: { width: 0, height: 8 },
+        elevation: 3,
       }}
+      accessibilityLabel="Example: a bakery post being published to Instagram, YouTube, LinkedIn and X"
     >
-      <Ionicons name={icon} size={15} color={iconColor} />
-      <Text style={{ color: colors.text, fontSize: 12, fontWeight: '700' }}>{text}</Text>
+      {/* Who is posting, and when. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+        <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: '#B45309', alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>B</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: colors.text, fontWeight: '600', fontSize: 15 }}>Bloom Bakery</Text>
+          <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 1 }}>Today, 9:00 AM · 4 platforms</Text>
+        </View>
+        <View style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: (doneCount === 4 ? colors.success : colors.primary) + '1F' }}>
+          <Text style={{ color: doneCount === 4 ? colors.success : colors.primary, fontSize: 11, fontWeight: '600' }}>{doneCount === 4 ? 'Published' : `${doneCount} of 4 sent`}</Text>
+        </View>
+      </View>
+
+      {/* The post itself. */}
+      <Image
+        source={require('../../assets/sample-post.jpg')}
+        style={{ width: '100%', height: 150, borderRadius: radius.md, backgroundColor: colors.surfaceAlt }}
+        resizeMode="cover"
+        accessibilityIgnoresInvertColors
+      />
+      <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, marginTop: 10 }} numberOfLines={2}>
+        Fresh croissants out of the oven from 7 AM every morning. Come early, they go fast.
+      </Text>
+
+      {/* Where it's going. */}
+      <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 12 }} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 }}>
+        {PLATFORMS.map((p, i) => (
+          <PlatformStatus key={p} platform={p} status={statusAt(step, i)} />
+        ))}
+      </View>
     </View>
   );
 }
 
-function blob(color: string, size: number, left: number, top: number): ViewStyle {
-  return { position: 'absolute', left, top, width: size, height: size, borderRadius: size / 2, backgroundColor: color, opacity: 0.14 };
-}
-
-/** "Post to Instagram" → "Post to YouTube" → … cycling under the title. */
-export function CyclingPlatform() {
-  const [i, setI] = useState(0);
+function PlatformStatus({ platform, status }: { platform: (typeof PLATFORMS)[number]; status: Status }) {
   const reduced = useReducedMotion();
-  useEffect(() => {
-    if (reduced) return;
-    const t = setInterval(() => setI((n) => (n + 1) % PLATFORMS.length), 1800);
-    return () => clearInterval(t);
-  }, [reduced]);
-  const info = PLATFORM_INFO[PLATFORMS[i]];
+  const label = { queued: 'Queued', posting: 'Posting…', posted: 'Posted' }[status];
+  const color = { queued: colors.textFaint, posting: colors.primary, posted: colors.success }[status];
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', height: 24, marginTop: 6 }}>
-      <Text style={{ color: colors.textMuted, fontSize: 16 }}>Post to </Text>
-      <Animated.Text
-        key={i}
-        entering={FadeInDown.duration(260).easing(EASE_OUT).reduceMotion(ReduceMotion.System)}
-        style={{ color: info.color, fontSize: 16, fontWeight: '800' }}
-      >
-        {info.label}
-      </Animated.Text>
-      <Text style={{ color: colors.textMuted, fontSize: 16 }}> from one app</Text>
+    <View style={{ width: '50%', flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <View style={{ width: 28, height: 28, borderRadius: 8, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+        <PlatformIcon platform={platform} size={14} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: colors.text, fontSize: 13, fontWeight: '500' }}>{PLATFORM_INFO[platform].label}</Text>
+        <Animated.View key={status} style={[{ flexDirection: 'row', alignItems: 'center', gap: 4 }, reduced ? null : SWAP]}>
+          {status === 'posting' ? (
+            <ActivityIndicator size="small" color={color} style={{ width: 12, height: 12, transform: [{ scale: 0.6 }] }} />
+          ) : (
+            <Ionicons name={status === 'posted' ? 'checkmark-circle' : 'time-outline'} size={12} color={color} />
+          )}
+          <Text style={{ color, fontSize: 12 }}>{label}</Text>
+        </Animated.View>
+      </View>
     </View>
   );
 }

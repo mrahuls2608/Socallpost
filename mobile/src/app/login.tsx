@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, Text, View, type TextInputInstance } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, View, type TextInputInstance } from 'react-native';
+import { Text } from '@/components/Text';
 import { Link, router } from 'expo-router';
 import { useAuth } from '@/lib/auth';
 import { api } from '@/lib/api';
@@ -8,7 +9,8 @@ import { colors } from '@/lib/theme';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { haptic } from '@/lib/motion';
 import { Appear, Button, ErrorBanner, Field, Screen } from '@/components/ui';
-import { CyclingPlatform, LoginHero } from '@/components/LoginHero';
+import { LoginHero } from '@/components/LoginHero';
+import { Ionicons } from '@expo/vector-icons';
 
 const LAST_EMAIL = 'socallpost.lastEmail';
 
@@ -53,15 +55,21 @@ export default function Login() {
   return (
     <Screen edges={['top', 'bottom']}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={{ alignItems: 'center', marginTop: 8, marginBottom: 24 }}>
+        <Appear style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 }}>
+          <View style={{ width: 34, height: 34, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name="paper-plane" size={17} color="#fff" />
+          </View>
+          <Text style={{ color: colors.text, fontSize: 20, fontWeight: '700', letterSpacing: -0.3 }}>Socallpost</Text>
+        </Appear>
+        <Appear delay={60}>
+          <Text style={{ color: colors.text, fontSize: 28, fontWeight: '700', letterSpacing: -0.6, lineHeight: 34, marginTop: 22 }}>Sign in</Text>
+          <Text style={{ color: colors.textMuted, fontSize: 15, lineHeight: 22, marginTop: 6 }}>
+            Plan, schedule and publish to Instagram, YouTube, LinkedIn and X from one place.
+          </Text>
+        </Appear>
+        <Appear delay={140} style={{ marginTop: 20, marginBottom: 24 }}>
           <LoginHero />
-          <Appear delay={150}>
-            <Text style={{ color: colors.text, fontSize: 32, fontWeight: '800', letterSpacing: -0.8, textAlign: 'center', marginTop: 8 }}>Socallpost</Text>
-          </Appear>
-          <Appear delay={220}>
-            <CyclingPlatform />
-          </Appear>
-        </View>
+        </Appear>
 
         <Animated.View style={shakeStyle}>
           <ErrorBanner message={error} />
@@ -98,6 +106,12 @@ export default function Login() {
           <Appear index={2} delay={380}>
             <Button title="Sign in" onPress={submit} loading={busy} disabled={!email || !password} />
           </Appear>
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 14, paddingHorizontal: 2 }}>
+            <Ionicons name="shield-checkmark-outline" size={16} color={colors.textMuted} style={{ marginTop: 1 }} />
+            <Text style={{ color: colors.textMuted, fontSize: 12, lineHeight: 17, flex: 1 }}>
+              Your social accounts connect through each platform’s official sign-in. Socallpost never sees those passwords.
+            </Text>
+          </View>
         </Animated.View>
 
         <Appear index={3} delay={380}>

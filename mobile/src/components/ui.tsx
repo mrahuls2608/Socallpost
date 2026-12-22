@@ -1,10 +1,11 @@
 import { useMemo, useState, type ReactNode, type Ref } from 'react';
 import Animated, { cubicBezier, useReducedMotion, type CSSStyle } from 'react-native-reanimated';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type TextInputInstance, type ViewStyle, type StyleProp, RefreshControl } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, type TextInputProps, type TextInputInstance, type ViewStyle, type StyleProp, RefreshControl } from 'react-native';
+import { Text, TextInput } from '@/components/Text';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '@/lib/theme';
-import { BANNER_IN, BANNER_OUT, POP_IN, enter } from '@/lib/motion';
+import { drop, pop, rise } from '@/lib/motion';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -29,9 +30,10 @@ const pressStyles: { base: CSSStyle<ViewStyle> } = {
 
 /** Fades and rises its children into place when it first mounts; `index` staggers siblings. */
 export function Appear({ children, index = 0, delay = 0, style }: { children: ReactNode; index?: number; delay?: number; style?: StyleProp<ViewStyle> }) {
-  const entering = useMemo(() => enter(index, delay), [index, delay]);
+  const reduced = useReducedMotion();
+  const motion = useMemo(() => (reduced ? null : rise(index, delay)), [reduced, index, delay]);
   return (
-    <Animated.View entering={entering} style={style}>
+    <Animated.View style={[style, motion]}>
       {children}
     </Animated.View>
   );
@@ -236,7 +238,7 @@ export function Empty({ icon, title, text, action }: { icon: keyof typeof Ionico
   const reduced = useReducedMotion();
   return (
     <Appear style={getStyles().empty}>
-      <Animated.View entering={POP_IN} style={getStyles().emptyIcon}>
+      <Animated.View style={[getStyles().emptyIcon, reduced ? null : pop()]}>
         {/* A slow float, only on empty states, so the screen doesn't look frozen. */}
         <Animated.View style={reduced ? null : floatStyle.float}>
           <Ionicons name={icon} size={28} color={colors.primary} />
@@ -259,9 +261,10 @@ const floatStyle: { float: CSSStyle<ViewStyle> } = {
 };
 
 export function ErrorBanner({ message }: { message?: string | null }) {
+  const reduced = useReducedMotion();
   if (!message) return null;
   return (
-    <Animated.View entering={BANNER_IN} exiting={BANNER_OUT} style={getStyles().error}>
+    <Animated.View style={[getStyles().error, reduced ? null : drop()]}>
       <Ionicons name="alert-circle" size={18} color={colors.danger} />
       <Text style={getStyles().errorText}>{message}</Text>
     </Animated.View>

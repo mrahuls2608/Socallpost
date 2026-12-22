@@ -412,6 +412,11 @@ docker-compose.yml         MongoDB + API
 - Platform API approval (Meta App Review, Google verification, LinkedIn products, your X API plan) is needed before people outside your test users can link accounts.
 - Ideas: post analytics (likes, comments, reach), a calendar view, team members per page, Facebook Pages, Threads and TikTok, and AI caption suggestions inside the app.
 
+## Credits
+
+- Font: [Inter](https://rsms.me/inter/) by Rasmus Andersson, SIL Open Font License, bundled via `@expo-google-fonts/inter`.
+- Login screen sample photo (`mobile/assets/sample-post.jpg`): from [Unsplash](https://unsplash.com/photos/d83430b64dcd), free to use under the [Unsplash License](https://unsplash.com/license).
+
 ---
 
 © M N Santhi Swarup. All rights reserved.

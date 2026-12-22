@@ -5,11 +5,22 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { colors, type Scheme } from '@/lib/theme';
 import { ThemeModeProvider } from '@/lib/themeMode';
+import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold } from '@expo-google-fonts/inter';
+import { FONT } from '@/components/Text';
 import { Loading } from '@/components/ui';
 
 function navTheme(scheme: Scheme) {
   const base = scheme === 'light' ? DefaultTheme : DarkTheme;
-  return { ...base, colors: { ...base.colors, background: colors.bg, card: colors.bg, border: colors.border, primary: colors.primary, text: colors.text } };
+  return {
+    ...base,
+    colors: { ...base.colors, background: colors.bg, card: colors.bg, border: colors.border, primary: colors.primary, text: colors.text },
+    fonts: {
+      regular: { fontFamily: FONT.regular, fontWeight: 'normal' as const },
+      medium: { fontFamily: FONT.medium, fontWeight: 'normal' as const },
+      bold: { fontFamily: FONT.bold, fontWeight: 'normal' as const },
+      heavy: { fontFamily: FONT.extrabold, fontWeight: 'normal' as const },
+    },
+  };
 }
 
 function RootNavigator() {
@@ -22,7 +33,7 @@ function RootNavigator() {
         headerStyle: { backgroundColor: colors.bg },
         headerTintColor: colors.text,
         headerShadowVisible: false,
-        headerTitleStyle: { fontWeight: '700' },
+        headerTitleStyle: { fontFamily: FONT.bold },
         contentStyle: { backgroundColor: colors.bg },
         headerBackButtonDisplayMode: 'minimal',
         // The platform's own push and modal transitions; a plain fade when the user asked for less motion.
@@ -50,6 +61,9 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
+  // Inter ships inside the app, so this is quick and works offline.
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold });
+  if (!fontsLoaded && !fontError) return <Loading />;
   return (
     <SafeAreaProvider>
       <AuthProvider>

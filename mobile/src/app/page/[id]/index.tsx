@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Image, Linking as RNLinking, Text, View } from 'react-native';
+import { Image, Linking as RNLinking, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';

@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '@/lib/theme';
+import { FONT } from '@/components/Text';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 function icon(name: IconName, active: IconName) {
@@ -24,7 +25,7 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.border, height: 62 + bottom, paddingTop: 8, paddingBottom: bottom },
         // Tabs are peers: switching between them doesn't slide or fade.
         animation: 'none',
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 11, fontFamily: FONT.semibold },
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon('home-outline', 'home') }} />

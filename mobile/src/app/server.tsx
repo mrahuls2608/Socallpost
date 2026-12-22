@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { Text } from 'react-native';
+import { Text } from '@/components/Text';
 import { api } from '@/lib/api';
 import { colors } from '@/lib/theme';
 import { Button, ErrorBanner, Field, Screen } from '@/components/ui';

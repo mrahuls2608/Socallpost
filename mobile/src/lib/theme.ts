@@ -4,38 +4,39 @@ import * as SecureStore from 'expo-secure-store';
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type Scheme = 'light' | 'dark';
 
+// A calm blue and neutral greys: the palette of tools people trust with their accounts.
 const dark = {
-  bg: '#0E0E16',
-  surface: '#171723',
-  surfaceAlt: '#1F1F2E',
-  border: '#2A2A3C',
-  text: '#F4F4FA',
-  textMuted: '#9A9AB0',
-  textFaint: '#6B6B80',
-  primary: '#7C6CF2',
-  primaryDark: '#5B4BD6',
-  success: '#2ECC8F',
-  warning: '#F5B84A',
-  danger: '#F2606A',
-  accentSurface: '#1E1A33',
-  codeBg: '#0A0A12',
+  bg: '#0B0D12',
+  surface: '#141821',
+  surfaceAlt: '#1B2030',
+  border: '#262C3B',
+  text: '#F3F5F8',
+  textMuted: '#A3ABBA',
+  textFaint: '#6E7789',
+  primary: '#4A7DFF',
+  primaryDark: '#2F62E8',
+  success: '#2FBF71',
+  warning: '#F0A93B',
+  danger: '#F0525F',
+  accentSurface: '#16213D',
+  codeBg: '#080A0F',
 };
 
 const light: typeof dark = {
-  bg: '#F5F5FA',
+  bg: '#F6F7F9',
   surface: '#FFFFFF',
-  surfaceAlt: '#EDEDF4',
-  border: '#E1E1EA',
-  text: '#15151F',
-  textMuted: '#5D5D70',
-  textFaint: '#8B8B9D',
-  primary: '#6C5CE7',
-  primaryDark: '#5B4BD6',
-  success: '#17A26B',
-  warning: '#C2850E',
-  danger: '#DC3F4C',
-  accentSurface: '#EFEBFF',
-  codeBg: '#F0F0F6',
+  surfaceAlt: '#EEF1F5',
+  border: '#E1E5EB',
+  text: '#111827',
+  textMuted: '#4B5563',
+  textFaint: '#8A94A6',
+  primary: '#2457E6',
+  primaryDark: '#1D47BF',
+  success: '#15924F',
+  warning: '#B7770A',
+  danger: '#D93645',
+  accentSurface: '#EAF0FF',
+  codeBg: '#F1F3F7',
 };
 
 const MODE_KEY = 'socallpost.themeMode';
@@ -91,4 +92,4 @@ export function syncSystemScheme(): Scheme {
 export const radius = { sm: 8, md: 12, lg: 16, xl: 22 };
 export const space = (n: number) => n * 4;
 
-export const pageColors = ['#7C6CF2', '#FF7675', '#00B894', '#0984E3', '#FDCB6E', '#E84393', '#00CEC9', '#E17055'];
+export const pageColors = ['#2457E6', '#FF7675', '#00B894', '#0984E3', '#FDCB6E', '#E84393', '#00CEC9', '#E17055'];
