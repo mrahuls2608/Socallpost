@@ -6,7 +6,8 @@ const isTest = env.NODE_ENV === 'test';
 const devSecret = 'dev-only-insecure-secret-change-me-0123456789abcdef';
 
 function required(name, fallback) {
-  const v = env[name] ?? fallback;
+  // An empty value (as left by copying .env.example) counts as unset.
+  const v = env[name] || fallback;
   if (v === undefined || v === '') throw new Error(`Missing required env var ${name}`);
   return v;
 }
