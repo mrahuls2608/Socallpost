@@ -183,7 +183,7 @@ The Blueprint from Part 4 also made two free static sites. They don't sleep, so 
    ```bash
    git add web/config.js && git commit -m "Set website links" && git push
    ```
-5. Open **socallpost-web**'s address. Scroll from morning to night. "Log in" and "Sign up" should open the web app, and "Download for Android" should download the APK.
+5. Open **socallpost-web**'s address. Scroll through it. "Log in" and "Sign up" should open the web app, and "Download for Android" should download the APK.
 
 ---
 

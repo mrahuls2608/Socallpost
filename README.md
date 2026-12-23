@@ -190,11 +190,13 @@ Any other host works the same way: build `server/Dockerfile` and set the variabl
 
 ## Landing page and web app
 
-`web/` is the public website: one page that scrolls from morning to night. A paper plane flies a self-drawing path, the croissant photo grows to fill the screen, and when night falls the feature cards stack in the dark. It's plain HTML, CSS and JavaScript with no build step, and it honours the phone's "reduce motion" setting.
+`web/` is the public website, built around real screens from the app: a hero with two phones, a scrolling walkthrough where a sticky phone changes screen as you read each step, a feature grid, a Claude section, how it works, FAQ and a sign-up band. Motion is kept subtle: sections fade up as they appear, the phones drift slightly, and the Claude chat plays once. It's plain HTML, CSS and JavaScript with no build step, and it honours the phone's "reduce motion" setting.
+
+The app screens in `web/img/` show sample data (Bloom Bakery and friends). To refresh them after the app changes, sign in to the app in a phone-sized browser window with the demo data from `npm run seed:demo` and take new screenshots.
 
 <p align="center">
-  <img src="docs/screenshots/landing-morning.png" width="420" alt="Landing page, morning: Send it once. Watch it fly." />
-  <img src="docs/screenshots/landing-night.png" width="420" alt="Landing page, night: stacked feature cards" />
+  <img src="docs/screenshots/landing-hero.png" width="420" alt="Landing page hero: Post once. Show up everywhere." />
+  <img src="docs/screenshots/landing-claude.png" width="420" alt="Landing page: Ask Claude for a week of posts" />
 </p>
 
 The same Blueprint also deploys two free static sites:
@@ -427,7 +429,7 @@ mobile/                    React Native app (Expo, Expo Router)
   src/app/                 Screens: (tabs)/index, pages, compose, posts, settings; page/…; post/…; settings/claude
   src/components/          UI kit, Composer, PostCard, PlatformIcon, DateTimeField
   src/lib/                 API client (with token refresh), auth, platform rules, storage
-web/                       Landing page (static): index.html, config.js (app and APK links), assets/motion.js, img/
+web/                       Landing page (static): index.html, config.js (app and APK links), img/ (app screens)
 render.yaml                One-click deploy on Render: API, web app and landing page
 docker-compose.yml         MongoDB + API
 ```
@@ -444,8 +446,7 @@ docker-compose.yml         MongoDB + API
 
 - Font: [Inter](https://rsms.me/inter/) by Rasmus Andersson, SIL Open Font License, bundled via `@expo-google-fonts/inter`.
 - Login screen sample photo (`mobile/assets/sample-post.jpg`): from [Unsplash](https://unsplash.com/photos/d83430b64dcd), free to use under the [Unsplash License](https://unsplash.com/license).
-- Landing page photos (`web/img/`): from Unsplash, free to use under the [Unsplash License](https://unsplash.com/license): [croissants](https://unsplash.com/photos/d83430b64dcd), [bread](https://unsplash.com/photos/0249088772ff), [coffee](https://unsplash.com/photos/4d71bcdd2085), [shop owner](https://unsplash.com/photos/b2904692b3cd), [team](https://unsplash.com/photos/66273c2fd55f), [high five](https://unsplash.com/photos/757bb62b4baf).
-- Landing page fonts: [Fraunces](https://fonts.google.com/specimen/Fraunces) and [Geist](https://fonts.google.com/specimen/Geist), SIL Open Font License, loaded from Google Fonts.
+- Landing page fonts: [Inter and Inter Tight](https://fonts.google.com/specimen/Inter), SIL Open Font License, loaded from Google Fonts. The croissant and bread photos inside the app screens are from Unsplash ([croissants](https://unsplash.com/photos/d83430b64dcd), [bread](https://unsplash.com/photos/0249088772ff)), free to use under the [Unsplash License](https://unsplash.com/license).
 
 ---
 
