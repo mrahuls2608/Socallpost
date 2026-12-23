@@ -31,14 +31,15 @@ React Native (Expo) · Node.js + Express · MongoDB · Claude MCP connector
 5. [Run it locally](#run-it-locally)
 6. [Run the app on your phone](#run-the-app-on-your-phone)
 7. [Deploy the backend for free (MongoDB Atlas + Render)](#deploy-the-backend)
-8. [Build the Android APK](#build-the-android-apk)
-9. [Link real Instagram, YouTube, LinkedIn and X accounts](#link-real-accounts)
-10. [Write and auto-post with Claude (MCP)](#claude-connector)
-11. [API](#api)
-12. [Security](#security)
-13. [Tests](#tests)
-14. [Project structure](#project-structure)
-15. [Limits and next steps](#limits-and-next-steps)
+8. [Landing page and web app (free)](#landing-page-and-web-app)
+9. [Build the Android APK](#build-the-android-apk)
+10. [Link real Instagram, YouTube, LinkedIn and X accounts](#link-real-accounts)
+11. [Write and auto-post with Claude (MCP)](#claude-connector)
+12. [API](#api)
+13. [Security](#security)
+14. [Tests](#tests)
+15. [Project structure](#project-structure)
+16. [Limits and next steps](#limits-and-next-steps)
 
 ---
 
@@ -186,6 +187,32 @@ Render's free web services **go to sleep after 15 minutes without requests**. Wh
 One always-on service fits in Render's free monthly hours (750 hours; a month has about 730). The free plan can still restart the server occasionally. If that happens in the middle of publishing, the scheduler picks the post up again and finishes it.
 
 Any other host works the same way: build `server/Dockerfile` and set the variables from [`server/.env.example`](server/.env.example).
+
+## Landing page and web app
+
+`web/` is the public website: one page that scrolls from morning to night. A paper plane flies a self-drawing path, the croissant photo grows to fill the screen, and when night falls the feature cards stack in the dark. It's plain HTML, CSS and JavaScript with no build step, and it honours the phone's "reduce motion" setting.
+
+<p align="center">
+  <img src="docs/screenshots/landing-morning.png" width="420" alt="Landing page, morning: Send it once. Watch it fly." />
+  <img src="docs/screenshots/landing-night.png" width="420" alt="Landing page, night: stacked feature cards" />
+</p>
+
+The same Blueprint also deploys two free static sites:
+
+| Service | What it is | Address (example) |
+|---|---|---|
+| `socallpost-web` | The landing page in `web/` | `https://socallpost-web.onrender.com` |
+| `socallpost-app` | The app itself in the browser (Expo web build of `mobile/`) | `https://socallpost-app.onrender.com` |
+
+Static sites on Render are free and don't sleep. After they're live:
+
+1. **Point the web app at your API.** In `socallpost-app` → **Environment**, set `EXPO_PUBLIC_API_URL` to your API address, then **Manual Deploy**.
+2. **Let the API accept the web app.** In `socallpost-api` → **Environment**:
+   - set `CORS_ORIGINS` to the web app address, for example `https://socallpost-app.onrender.com`;
+   - add `,https://socallpost-app.onrender.com` to the end of `APP_REDIRECT_PREFIXES` so linking accounts from the browser can return to it.
+3. **Connect the landing page buttons.** Edit [`web/config.js`](web/config.js): set `webAppUrl` to the web app address and `androidApkUrl` to your APK link from EAS, then push. "Log in" and "Sign up" open `/login` and `/register` on the web app; "Download for Android" downloads the APK. Until they're set, those buttons show "Coming soon".
+
+To preview the landing page locally: `cd web && python3 -m http.server 8080`, then open http://localhost:8080.
 
 ## Build the Android APK
 
@@ -400,7 +427,8 @@ mobile/                    React Native app (Expo, Expo Router)
   src/app/                 Screens: (tabs)/index, pages, compose, posts, settings; page/…; post/…; settings/claude
   src/components/          UI kit, Composer, PostCard, PlatformIcon, DateTimeField
   src/lib/                 API client (with token refresh), auth, platform rules, storage
-render.yaml                One-click deploy of the API on Render
+web/                       Landing page (static): index.html, config.js (app and APK links), assets/motion.js, img/
+render.yaml                One-click deploy on Render: API, web app and landing page
 docker-compose.yml         MongoDB + API
 ```
 
@@ -416,6 +444,8 @@ docker-compose.yml         MongoDB + API
 
 - Font: [Inter](https://rsms.me/inter/) by Rasmus Andersson, SIL Open Font License, bundled via `@expo-google-fonts/inter`.
 - Login screen sample photo (`mobile/assets/sample-post.jpg`): from [Unsplash](https://unsplash.com/photos/d83430b64dcd), free to use under the [Unsplash License](https://unsplash.com/license).
+- Landing page photos (`web/img/`): from Unsplash, free to use under the [Unsplash License](https://unsplash.com/license): [croissants](https://unsplash.com/photos/d83430b64dcd), [bread](https://unsplash.com/photos/0249088772ff), [coffee](https://unsplash.com/photos/4d71bcdd2085), [shop owner](https://unsplash.com/photos/b2904692b3cd), [team](https://unsplash.com/photos/66273c2fd55f), [high five](https://unsplash.com/photos/757bb62b4baf).
+- Landing page fonts: [Fraunces](https://fonts.google.com/specimen/Fraunces) and [Geist](https://fonts.google.com/specimen/Geist), SIL Open Font License, loaded from Google Fonts.
 
 ---
 

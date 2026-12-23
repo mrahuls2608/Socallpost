@@ -1,5 +1,5 @@
-# Render Blueprint: deploys the Socallpost API. Use MongoDB Atlas for the database.
-# Dashboard → New → Blueprint → pick this repo. Fill in MONGODB_URI and PUBLIC_API_URL when asked.
+# Render Blueprint: the Socallpost API, the web version of the app and the landing page. All three are free.
+# Use MongoDB Atlas for the database. Dashboard → New → Blueprint → pick this repo, then fill in the values it asks for.
 services:
   - type: web
     name: socallpost-api
@@ -22,7 +22,10 @@ services:
       - key: SOCIAL_DEMO_MODE
         value: "true"
       - key: APP_REDIRECT_PREFIXES
+        # add your web app address at the end, e.g. ,https://socallpost-app.onrender.com
         value: socallpost://,exp://,exps://
+      - key: CORS_ORIGINS
+        sync: false # your web app address, e.g. https://socallpost-app.onrender.com
       - key: INSTAGRAM_CLIENT_ID
         sync: false
       - key: INSTAGRAM_CLIENT_SECRET
@@ -39,3 +42,30 @@ services:
         sync: false
       - key: X_CLIENT_SECRET
         sync: false
+
+  # The app in the browser (Expo web build). Free static site.
+  - type: web
+    name: socallpost-app
+    runtime: static
+    rootDir: mobile
+    buildCommand: npm ci && npx expo export -p web
+    staticPublishPath: ./dist
+    envVars:
+      - key: EXPO_PUBLIC_API_URL
+        sync: false # your API address, e.g. https://socallpost-api.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+  # The landing page (web/). Free static site, no build step.
+  - type: web
+    name: socallpost-web
+    runtime: static
+    rootDir: web
+    buildCommand: echo "static site"
+    staticPublishPath: .
+    headers:
+      - path: /img/*
+        name: Cache-Control
+        value: public, max-age=604800

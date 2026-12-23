@@ -132,12 +132,14 @@ This is your **`MONGODB_URI`**. Keep it private: anyone with it can read your da
 ## 4. Server: Render
 
 1. Sign up at **render.com** using **Sign in with GitHub**. When asked, allow Render to see the **Socallpost** repository.
-2. **New + → Blueprint** → choose **mrahuls2608/Socallpost** → **Connect**. Render reads `render.yaml` and prepares a free web service called `socallpost-api`.
+2. **New + → Blueprint** → choose **mrahuls2608/Socallpost** → **Connect**. Render reads `render.yaml` and prepares three free services: `socallpost-api` (the server), `socallpost-app` (the app in a browser) and `socallpost-web` (the landing page).
 3. Render asks for the values marked "sync: false". Fill in:
    | Variable | Value |
    |---|---|
    | `MONGODB_URI` | The string from Part 3 |
    | `PUBLIC_API_URL` | `https://socallpost-api.onrender.com` (a guess; you'll fix it in step 5 if needed) |
+   | `EXPO_PUBLIC_API_URL` | The same address as `PUBLIC_API_URL` |
+   | `CORS_ORIGINS` | `https://socallpost-app.onrender.com` (a guess; fix it in Part 5b if needed) |
    | Everything else (`INSTAGRAM_…`, `GOOGLE_…`, `LINKEDIN_…`, `X_…`) | Leave empty for now |
 
    `JWT_SECRET` and `ENCRYPTION_KEY` are generated for you. **Never change `ENCRYPTION_KEY` later:** it encrypts the stored platform logins, and changing it means everyone has to link their accounts again.
@@ -158,6 +160,30 @@ Render's free server sleeps after 15 minutes without visitors. A sleeping server
 3. Execution schedule: **Every 10 minutes** → **Create**.
 
 After a few minutes the job's history should show successful runs (status 200).
+
+---
+
+## 5b. Website: landing page and web app
+
+The Blueprint from Part 4 also made two free static sites. They don't sleep, so they need no pinger.
+
+1. In Render, open **socallpost-app** and copy its address (for example `https://socallpost-app.onrender.com`). Open it: you should see the Socallpost sign-in screen, working in the browser.
+2. Open **socallpost-api → Environment**:
+   - set `CORS_ORIGINS` to the socallpost-app address (no `/` at the end);
+   - add `,` and the same address to the end of `APP_REDIRECT_PREFIXES`.
+
+   **Save Changes**. Without these two, the browser app can't sign in or link accounts.
+3. If `EXPO_PUBLIC_API_URL` on **socallpost-app** isn't your real API address, fix it and click **Manual Deploy → Deploy latest commit**.
+4. On your computer, open `web/config.js` in the Socallpost folder and fill in:
+   ```js
+   androidApkUrl: 'https://expo.dev/artifacts/eas/....apk', // from Part 6, once you have it
+   webAppUrl: 'https://socallpost-app.onrender.com',
+   ```
+   Then push:
+   ```bash
+   git add web/config.js && git commit -m "Set website links" && git push
+   ```
+5. Open **socallpost-web**'s address. Scroll from morning to night. "Log in" and "Sign up" should open the web app, and "Download for Android" should download the APK.
 
 ---
 
